@@ -1,0 +1,24 @@
+# Build outputs and synced AOSP/TWRP source must never be committed
+out/
+*.img
+*.zip
+*.log
+*.sha256
+twrp/
+orangefox/
+.repo/
+size-report.md
+device-tree-commit.txt
+
+# Secrets / signing material - never commit
+*.keystore
+*.jks
+*.pem
+*.key
+.env
+secrets/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
