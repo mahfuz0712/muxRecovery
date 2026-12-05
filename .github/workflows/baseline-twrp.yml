@@ -1,0 +1,139 @@
+name: Baseline build (TWRP 12.1, unmodified) - TB-X505X
+
+# PHASE 1 DRAFT - NOT YET RUN.
+# This workflow has never completed on GitHub. Do not treat any output of it as
+# verified until a real run succeeds and its logs are checked.
+# Purpose: prove the unmodified upstream tree builds a recovery.img before any
+# MUX change is applied. See docs/01-SOURCE-AUDIT.md for why TWRP is the baseline.
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_branch:
+        description: "Minimal TWRP manifest branch"
+        required: true
+        default: "twrp-12.1"
+      device_tree_branch:
+        description: "Branch of the device tree repos"
+        required: true
+        default: "android-12.1"
+      publish_release:
+        description: "Publish a GitHub Release (off by default)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # only used when publish_release is true
+
+env:
+  DEVICE: X505X
+  LUNCH: twrp_X505X-eng
+  # Upstream device tree (official TeamWin repo; byte-identical to TheGamerKing561's
+  # fork at the time of the audit, see docs/01-SOURCE-AUDIT.md).
+  DEVICE_TREE_REPO: https://github.com/TeamWin/android_device_lenovo_X505X
+  # Taken from twrp.dependencies in the tree itself:
+  QCOM_COMMON_REPO: https://github.com/TeamWin/android_device_qcom_common
+  QCOM_TWRP_COMMON_REPO: https://github.com/TeamWin/android_device_qcom_twrp-common
+  MANIFEST_URL: https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo docker image prune --all --force || true
+          df -h /
+          free -h
+          nproc
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git curl ca-certificates python3 bc bison build-essential ccache flex \
+            g++-multilib gcc-multilib gnupg gperf libc6-dev-i386 libncurses5 \
+            libssl-dev libxml2-utils lzop rsync squashfs-tools xsltproc zip \
+            zlib1g-dev unzip cpio file
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git config --global user.name  "mux-ci"
+          git config --global user.email "mux-ci@users.noreply.github.com"
+          git config --global color.ui false
+
+      - name: Sync minimal TWRP source
+        run: |
+          mkdir -p "$HOME/twrp" && cd "$HOME/twrp"
+          repo init --depth=1 -u "$MANIFEST_URL" -b "${{ inputs.manifest_branch }}"
+          repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags
+          df -h /
+
+      - name: Fetch device tree and declared dependencies
+        run: |
+          cd "$HOME/twrp"
+          B="${{ inputs.device_tree_branch }}"
+          git clone --depth=1 -b "$B" "$DEVICE_TREE_REPO"       device/lenovo/X505X
+          git clone --depth=1 -b "$B" "$QCOM_COMMON_REPO"       device/qcom/common
+          git clone --depth=1 -b "$B" "$QCOM_TWRP_COMMON_REPO"  device/qcom/twrp-common
+          git -C device/lenovo/X505X rev-parse HEAD | tee "$GITHUB_WORKSPACE/device-tree-commit.txt"
+          # Make sure the tree still declares exactly the deps cloned above.
+          cat device/lenovo/X505X/twrp.dependencies
+
+      - name: Build recovery image
+        run: |
+          cd "$HOME/twrp"
+          set +u
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          lunch "$LUNCH"
+          mka recoveryimage -j"$(nproc)" 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Validate output
+        run: |
+          IMG="$HOME/twrp/out/target/product/$DEVICE/recovery.img"
+          test -f "$IMG" || { echo "recovery.img missing"; exit 1; }
+          test -s "$IMG" || { echo "recovery.img is empty"; exit 1; }
+          cp "$IMG" "$GITHUB_WORKSPACE/recovery.img"
+          sha256sum recovery.img | tee recovery.img.sha256
+
+      - name: Size report
+        run: |
+          UNPACK="$(find "$HOME/twrp" -name unpack_bootimg.py -print -quit 2>/dev/null || true)"
+          UNPACK_BOOTIMG="$UNPACK" bash scripts/size-report.sh \
+            recovery.img "$HOME/twrp/device/lenovo/X505X/BoardConfig.mk" size-report.md
+          cat size-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-recovery-X505X
+          path: |
+            recovery.img
+            recovery.img.sha256
+            size-report.md
+            build.log
+            device-tree-commit.txt
+          if-no-files-found: error
+
+      - name: Publish release (only if enabled)
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: baseline-${{ github.run_number }}
+          name: Baseline TWRP build ${{ github.run_number }} (unmodified, untested on device)
+          prerelease: true
+          body_path: size-report.md
+          files: |
+            recovery.img
+            recovery.img.sha256
