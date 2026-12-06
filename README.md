@@ -31,11 +31,13 @@ NOTICE.md                                  upstream attribution and outstanding 
 
 ## Build workflow
 
-Open **Actions → OrangeFox baseline (unmodified) - TB-X505X → Run workflow**.
+The workflow is **Actions → OrangeFox baseline (unmodified) - TB-X505X**.
 
-- `stage=audit`: synchronizes the selected OrangeFox source and pinned device tree, then inspects the real GUI/theme/display/input sources. This is the recommended first run.
-- `stage=build`: performs the full baseline build, validates the output image, calculates SHA-256, reports image size and uploads the build evidence as an Actions artifact.
-- A push to `main` affecting the workflow or scripts runs the lighter audit stage automatically. Documentation-only commits do not trigger expensive source syncs; README and phase status are updated alongside milestones.
+- Pull requests targeting `main` run the source-audit stage, so workflow/script changes are inspected before merge.
+- After the PR is merged, the resulting push to `main` automatically runs the full unmodified OrangeFox baseline build.
+- The build validates `recovery.img`, calculates its SHA-256 checksum, creates a size report, and uploads the image plus logs and source pins as the `orangefox-build-X505X` Actions artifact (30-day retention).
+- To start a build manually, open **Actions → OrangeFox baseline (unmodified) - TB-X505X → Run workflow** and choose `stage=build`. Choose `stage=audit` for source inspection only.
+- Download `recovery.img`: open the successful workflow run, scroll to **Artifacts**, and download `orangefox-build-X505X`. Extract the ZIP to get `recovery.img`, `recovery.img.sha256`, validation report and build evidence.
 - Release publishing is optional and disabled by default.
 
 The workflow currently defaults to OrangeFox manifest branch `12.1` and device-tree commit `8cc1244beb42c8f678e0232e759ca1d81ca252b0`. These are build inputs, not proof of device compatibility; the Actions artifact records the actual synchronized revisions.
