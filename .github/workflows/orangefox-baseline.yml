@@ -1,0 +1,189 @@
+name: OrangeFox baseline (unmodified) - TB-X505X
+
+# Phase B/C/D workflow. Builds UNMODIFIED OrangeFox (branch fox_12.1 via the official sync script)
+# with the TheGamerKing561 TB-X505X device tree. No MUX branding or patches are applied here.
+# Nothing is flashed. A green run proves "the source compiles and yields a well-formed image",
+# NOT that the image boots on a TB-X505X.
+#
+# stage = audit : sync + inspect only (cheap, ~30-60 min). Produces commit pins and GUI/rotation/input evidence.
+# stage = build : audit + full build + validation + checksum + size report + artifacts.
+
+on:
+  # TEMPORARY: lets the first runs start from the Phase-2 branch before the workflow exists on `main`
+  # (GitHub only allows manual dispatch of workflows present on the default branch). Remove after merge.
+  push:
+    branches: [phase-2-orangefox-baseline]
+    paths: [".github/workflows/orangefox-baseline.yml", "scripts/**"]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "audit = sync+inspect only; build = full baseline build"
+        type: choice
+        options: [audit, build]
+        default: audit
+      manifest_branch:
+        description: "OrangeFox manifest branch (official sync script --branch)"
+        required: true
+        default: "12.1"
+      device_tree_repo:
+        description: "TB-X505X device tree"
+        required: true
+        default: "https://github.com/TheGamerKing561/recovery_device_lenovo_X505X-12.1-new"
+      device_tree_ref:
+        description: "Branch, tag or full commit SHA (default = commit audited on 2026-12-06, tip of android-12.1)"
+        required: true
+        default: "8cc1244beb42c8f678e0232e759ca1d81ca252b0"
+      publish_release:
+        description: "Publish a GitHub pre-release after a successful validated build (off by default)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # only used when publish_release is true
+
+env:
+  # push-triggered runs have no inputs -> defaults (full unmodified baseline build, pinned device-tree commit)
+  STAGE: ${{ inputs.stage || 'build' }}
+  MANIFEST_BRANCH: ${{ inputs.manifest_branch || '12.1' }}
+  DT_REPO: ${{ inputs.device_tree_repo || 'https://github.com/TheGamerKing561/recovery_device_lenovo_X505X-12.1-new' }}
+  DT_REF: ${{ inputs.device_tree_ref || '8cc1244beb42c8f678e0232e759ca1d81ca252b0' }}
+  DEVICE: X505X
+  DEVICE_PATH: device/lenovo/X505X
+  LUNCH: twrp_X505X-eng        # internal product prefix; the maintainer's own OrangeFox builds use this (see docs/02)
+  FOX_DIR: ${{ github.workspace }}/../fox
+  CI_OUT: ${{ github.workspace }}/ci-out
+
+jobs:
+  baseline:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360          # hosted-runner hard limit
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Runner resources (before cleanup)
+        run: |
+          mkdir -p "$CI_OUT"
+          { echo "## Runner before cleanup"; df -h /; free -h; nproc; } | tee "$CI_OUT/runner-before.txt"
+
+      - name: Free disk space and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
+                      /usr/local/share/boost /usr/share/swift /usr/local/.ghcup || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          # 16 GB swap on the temp disk: AOSP/Soong links can exceed 15 GB RAM
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile || true
+          { echo "## Runner after cleanup"; df -h /; free -h; } | tee "$CI_OUT/runner-after.txt"
+
+      - name: Build environment (official OrangeFox script)
+        run: |
+          sudo apt-get update && sudo apt-get install -y aria2 git python3 curl
+          git clone https://gitlab.com/OrangeFox/misc/scripts.git "$HOME/fox-scripts"
+          git -C "$HOME/fox-scripts" rev-parse HEAD | tee "$CI_OUT/fox-scripts-commit.txt"
+          cd "$HOME/fox-scripts" && sudo bash setup/android_build_env.sh
+          git config --global user.name  "mux-ci"
+          git config --global user.email "mux-ci@users.noreply.github.com"
+          git config --global color.ui false
+
+      - name: Sync official OrangeFox source (gitlab.com/OrangeFox/sync)
+        run: |
+          set -o pipefail
+          git clone https://gitlab.com/OrangeFox/sync.git -b master "$HOME/fox-sync"
+          git -C "$HOME/fox-sync" rev-parse HEAD | tee "$CI_OUT/fox-sync-commit.txt"
+          cd "$HOME/fox-sync"
+          ./orangefox_sync.sh --branch "$MANIFEST_BRANCH" --path "$FOX_DIR" 2>&1 | tee "$CI_OUT/sync.log"
+          df -h / | tee -a "$CI_OUT/runner-after.txt"
+
+      - name: Add TB-X505X device tree (pinned) and declared dependencies
+        run: |
+          set -eo pipefail
+          cd "$FOX_DIR"
+          rm -rf "$DEVICE_PATH"
+          git clone "$DT_REPO" "$DEVICE_PATH"
+          git -C "$DEVICE_PATH" checkout "$DT_REF"
+          cat "$DEVICE_PATH/twrp.dependencies" | tee "$CI_OUT/device-tree-dependencies.json"
+          # Dependencies come from twrp.dependencies. Do NOT blindly clone: the first failed run died because
+          # device/qcom/common already existed after sync (docs/02 section 2). Only fetch what is absent.
+          python3 - <<'PY'
+          import json, os, subprocess
+          deps = json.load(open(os.environ["FOX_DIR"] + "/" + os.environ["DEVICE_PATH"] + "/twrp.dependencies"))
+          for d in deps:
+              path = d["target_path"]
+              full = os.path.join(os.environ["FOX_DIR"], path)
+              if os.path.isdir(os.path.join(full, ".git")) or (os.path.isdir(full) and os.listdir(full)):
+                  print(f"[dep] {path}: already present after sync - keeping synced copy")
+                  continue
+              url = f"https://github.com/TeamWin/{d['repository']}"
+              print(f"[dep] {path}: cloning {url} @ {d['revision']}")
+              subprocess.check_call(["git", "clone", "--depth=1", "-b", d["revision"], url, full])
+          PY
+          git -C "$DEVICE_PATH" rev-parse HEAD | tee "$CI_OUT/device-tree-commit.txt"
+
+      - name: Pin and inspect the synced tree
+        run: |
+          cd "$FOX_DIR"
+          (repo manifest -r -o "$CI_OUT/pinned-manifest.xml" || true)
+          bash "$GITHUB_WORKSPACE/scripts/inspect-fox-tree.sh" "$FOX_DIR" "$CI_OUT/inspect" "$DEVICE_PATH"
+          # The Actions artifact is not always retrievable by tooling, so print the evidence into the job log too.
+          for f in "$CI_OUT"/inspect/*.txt; do echo "::group::$(basename "$f")"; cat "$f"; echo "::endgroup::"; done
+          echo "::group::pinned-manifest (key projects)"
+          grep -E 'path="(build/make|build/soong|system/core|system/update_engine|external/zstd|vendor/twrp|device/qcom/[a-z-]+|bootable/[a-z_]+|prebuilts/clang/host/linux-x86|prebuilts/build-tools)"' "$CI_OUT/pinned-manifest.xml" || true
+          echo "::endgroup::"
+          echo "::group::graphics backends and gui sources"; ls bootable/recovery/minuitwrp 2>&1 | head -60; ls bootable/recovery/gui 2>&1 | head -80; echo "::endgroup::"
+          { echo "## Inspection (stage=$STAGE)"; echo '```'; cat "$CI_OUT/inspect/commits.txt"; echo '```';
+            echo '```'; cat "$CI_OUT/inspect/tree-size.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build baseline recovery (unmodified)
+        if: ${{ (inputs.stage || 'build') == 'build' }}
+        run: |
+          set -o pipefail
+          cd "$FOX_DIR"
+          set +e; source build/envsetup.sh; set -e
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export LC_ALL=C
+          # NOT piped: a pipeline runs lunch in a subshell and its exports (TARGET_PRODUCT, ...) would be lost.
+          # (First build attempt failed exactly this way: mka silently used aosp_arm -> "TW_THEME: not set".)
+          lunch "$LUNCH" > "$CI_OUT/lunch.log" 2>&1 || { cat "$CI_OUT/lunch.log"; exit 1; }
+          cat "$CI_OUT/lunch.log"
+          [ "$TARGET_PRODUCT" = "twrp_X505X" ] || { echo "lunch did not select twrp_X505X (got '$TARGET_PRODUCT')"; exit 1; }
+          # Same targets the device maintainer's own OrangeFox workflow uses (BUILD_TARGET=recovery)
+          mka adbd recoveryimage -j"$(nproc)" 2>&1 | tee "$CI_OUT/build.log"
+
+      - name: Locate, validate and checksum image
+        if: ${{ (inputs.stage || 'build') == 'build' }}
+        run: |
+          set -e
+          P="$FOX_DIR/out/target/product/$DEVICE"
+          ls -la "$P" | tee "$CI_OUT/product-dir-listing.txt"
+          cp "$P"/recovery.img "$CI_OUT/recovery.img"
+          for f in "$P"/OrangeFox*.img "$P"/OrangeFox*.zip; do [ -e "$f" ] && cp "$f" "$CI_OUT/"; done || true
+          cd "$CI_OUT"
+          test -s recovery.img
+          python3 -I "$GITHUB_WORKSPACE/scripts/validate-image.py" recovery.img --out image-validation.md
+          sha256sum recovery.img | tee recovery.img.sha256
+          for z in OrangeFox*.zip; do [ -e "$z" ] && sha256sum "$z" | tee -a recovery.img.sha256; done || true
+          unzip -l OrangeFox*.zip 2>/dev/null | tee upstream-zip-listing.txt || true
+          bash "$GITHUB_WORKSPACE/scripts/size-report.sh" recovery.img "$FOX_DIR/$DEVICE_PATH/BoardConfig.mk" size-report.md || true
+          cat image-validation.md size-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload artifacts (logs, pins, evidence, image)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: orangefox-${{ inputs.stage || 'build' }}-X505X
+          path: ${{ env.CI_OUT }}
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish pre-release (only if enabled and build succeeded)
+        if: ${{ (inputs.stage || 'build') == 'build' && inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: baseline-orangefox-${{ github.run_number }}
+          name: Unmodified OrangeFox baseline ${{ github.run_number }} (NOT tested on a device)
+          prerelease: true
+          body_path: ${{ env.CI_OUT }}/image-validation.md
+          files: |
+            ${{ env.CI_OUT }}/recovery.img
+            ${{ env.CI_OUT }}/recovery.img.sha256

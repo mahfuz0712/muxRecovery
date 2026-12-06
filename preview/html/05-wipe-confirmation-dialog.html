@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Wipe</title><style>
+@font-face{font-family:'MuxUI';src:url('../fonts/Jura-Light.ttf');font-weight:300}
+@font-face{font-family:'MuxUI';src:url('../fonts/Jura-Medium.ttf');font-weight:500 700}
+:root{--c:#00D9F5;--c-dim:rgba(0,217,245,.55);--c-panel:rgba(0,217,245,.085);--c-line:rgba(0,217,245,.50);--fg:#E8FBFF;--mute:#8FBFC8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)}
+.wrap{width:1280px}
+.screen{position:relative;width:1280px;height:800px;background:#000;overflow:hidden}
+.caption{width:1280px;height:44px;background:#14110a;color:#E9B44C;font:500 15px/44px 'MuxUI',sans-serif;padding:0 20px;letter-spacing:.3px;border-top:2px solid #E9B44C}
+.hud{position:absolute;inset:8px;border:1px solid var(--c-dim);border-radius:18px;pointer-events:none}
+.ic{flex:none}
+/* header */
+.hdr{position:absolute;left:24px;right:24px;top:18px;height:84px;display:flex;align-items:center;gap:20px}
+.hdr img{height:74px;width:auto;display:block}
+.ttl{font-weight:700;font-size:44px;letter-spacing:3px;color:var(--c);text-shadow:0 0 10px rgba(0,217,245,.35);line-height:1}
+.sub{font-weight:500;font-size:17px;letter-spacing:4px;color:#CDEFF6;margin-top:7px}
+.hdr .sp{flex:1}
+.status{display:flex;gap:18px;align-items:center;font-weight:500;font-size:20px;align-self:flex-start;margin-top:6px}
+.status .ic{color:var(--c)}
+.hdr.small{height:64px;top:16px}
+.hdr.small img{height:50px}
+.hdr.small .ttl{font-size:34px}
+.hdr.small .status{margin-top:0;align-self:center}
+.crumb{font-weight:500;font-size:18px;letter-spacing:3px;color:var(--mute);margin-left:6px}
+/* panels */
+.panel{background:linear-gradient(180deg,rgba(0,217,245,.12),rgba(0,217,245,.05));border:1px solid var(--c-line);border-radius:12px;box-shadow:0 0 8px rgba(0,217,245,.14),inset 0 0 14px rgba(0,217,245,.07);position:absolute}
+.card{padding:14px 18px;display:flex;gap:14px}
+.card .lab{font-weight:500;font-size:19px;color:#DDF7FC}
+.card .val{font-weight:700;font-size:38px;line-height:1.05;margin-top:2px}
+.card .val.sm{font-size:25px}
+.card .val.ok{color:var(--c)}
+.card .mut{font-weight:500;font-size:21px;color:var(--mute);margin-top:6px}
+.card .big-ic{color:var(--c);margin-top:2px}
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;border:1.5px solid var(--c);border-radius:16px;
+  background:linear-gradient(180deg,rgba(0,217,245,.22),rgba(0,217,245,.07));font-weight:600;font-size:23px;color:#F2FDFF;
+  box-shadow:0 0 8px rgba(0,217,245,.22),inset 0 0 10px rgba(0,217,245,.10)}
+.btn .ic{color:var(--c)}
+.btn.ghost{background:rgba(0,217,245,.05);border-color:var(--c-dim);font-size:20px}
+.btn.primary{background:linear-gradient(180deg,rgba(0,217,245,.45),rgba(0,217,245,.18));color:#fff}
+.btn.danger{border-color:#FF3B3B;background:linear-gradient(180deg,rgba(255,59,59,.28),rgba(255,59,59,.08));box-shadow:0 0 8px rgba(255,59,59,.25)}
+.btn.danger .ic{color:#FF6B6B}
+.btn.disabled{opacity:.38}
+.foot{position:absolute;left:30px;right:30px;bottom:22px;height:30px;display:flex;align-items:center;justify-content:space-between;
+  font-weight:500;font-size:19px;letter-spacing:4px;color:var(--c)}
+.foot .chev{display:flex;gap:5px}
+.foot .chev i{display:block;width:10px;height:18px;background:var(--c);transform:skewX(-30deg)}
+.foot .l{display:flex;align-items:center;gap:14px}
+.foot .r{display:flex;align-items:center;gap:14px}
+/* lists */
+.row{display:flex;align-items:center;gap:14px;height:46px;padding:0 16px;border-bottom:1px solid rgba(0,217,245,.18);font-weight:500;font-size:21px}
+.row:last-child{border-bottom:0}
+.row .meta{margin-left:auto;color:var(--mute);font-size:18px}
+.row.sel{background:rgba(0,217,245,.20);box-shadow:inset 3px 0 0 var(--c)}
+.row .ic{color:var(--c)}
+.chk{width:24px;height:24px;border:1.5px solid var(--c);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--c);flex:none}
+.chk.on{background:rgba(0,217,245,.30)}
+.tog{width:52px;height:26px;border:1.5px solid var(--c);border-radius:14px;position:relative;flex:none;margin-left:auto}
+.tog::after{content:'';position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:50%;background:var(--mute)}
+.tog.on{background:rgba(0,217,245,.35)}.tog.on::after{left:28px;background:var(--c)}
+.h2{font-weight:600;font-size:21px;letter-spacing:3px;color:var(--c);padding:12px 16px 6px}
+.path{display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:500;font-size:19px;color:#CFF3FA;height:44px}
+.tag{font-size:15px;letter-spacing:2px;border:1px solid var(--c-dim);border-radius:6px;padding:2px 8px;color:var(--c)}
+.tag.warn{color:#FFB020;border-color:#FFB020}
+.slider{position:absolute;height:58px;border:1.5px solid var(--c);border-radius:30px;background:rgba(0,217,245,.07);display:flex;align-items:center;padding:0 6px}
+.slider .knob{width:96px;height:44px;border-radius:24px;background:linear-gradient(180deg,rgba(0,217,245,.6),rgba(0,217,245,.25));display:flex;align-items:center;justify-content:center}
+.slider .t{flex:1;text-align:center;font-weight:600;font-size:20px;letter-spacing:3px;color:var(--mute)}
+.bar{height:14px;border:1px solid var(--c);border-radius:8px;overflow:hidden;background:rgba(0,217,245,.06)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(0,217,245,.9),rgba(0,217,245,.6))}
+.segs{display:flex;gap:3px;height:24px}.segs i{flex:1;background:rgba(0,217,245,.9)}.segs i.o{background:rgba(0,217,245,.18)}
+.note{font-weight:500;font-size:17px;color:var(--mute);line-height:1.35}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.dlg{position:absolute;border:2px solid #FF3B3B;border-radius:18px;background:linear-gradient(180deg,rgba(120,10,10,.78),rgba(60,0,0,.86));box-shadow:0 0 22px rgba(255,59,59,.45),inset 0 0 18px rgba(255,59,59,.18)}
+</style></head>
+<body><div class="wrap"><div class="screen"><div class="hud"></div><div class="hdr small"><img src="../../assets/brand/xmr-logo.png" alt="XMR Electronics"><div class="ttl">Wipe</div><div class="sp"></div>
+          <div class="status"><span>12:45 AM</span><span style="display:flex;gap:8px;align-items:center"><svg class="ic " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="17" rx="2"/><path d="M10 2h4M12.500 8l-2.500 4h4l-2.500 4"/></svg>87%</span></div></div><div class="panel card" style="left:24px;top:100px;width:606px;height:180px;align-items:center;gap:22px;border-color:#FF6B6B;background:linear-gradient(180deg,rgba(255,59,59,.16),rgba(255,59,59,.05));box-shadow:0 0 8px rgba(255,59,59,.2)"><div class="big-ic" style="color:#FF6B6B"><svg class="ic " width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l9-9a2.500 2.500 0 013.500 0l2.500 2.500a2.500 2.500 0 010 3.500L13 19H7zM9 11l5 5M13 19h8"/></svg></div><div><div class="lab" style="font-size:28px;font-weight:600">Factory Reset</div><div class="note" style="margin-top:8px;font-size:19px">Wipes Data (excluding internal storage), Cache and ART/Dalvik</div></div></div><div class="panel card" style="left:650px;top:100px;width:606px;height:180px;align-items:center;gap:22px;"><div class="big-ic" style="color:var(--c)"><svg class="ic " width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l9-9a2.500 2.500 0 013.500 0l2.500 2.500a2.500 2.500 0 010 3.500L13 19H7zM9 11l5 5M13 19h8"/></svg></div><div><div class="lab" style="font-size:28px;font-weight:600">Wipe Cache</div><div class="note" style="margin-top:8px;font-size:19px">Clears /cache and ART/Dalvik cache</div></div></div><div class="panel card" style="left:24px;top:300px;width:606px;height:180px;align-items:center;gap:22px;"><div class="big-ic" style="color:var(--c)"><svg class="ic " width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></svg></div><div><div class="lab" style="font-size:28px;font-weight:600">Advanced Wipe</div><div class="note" style="margin-top:8px;font-size:19px">Choose specific partitions to wipe</div></div></div><div class="panel card" style="left:650px;top:300px;width:606px;height:180px;align-items:center;gap:22px;border-color:#FF6B6B;background:linear-gradient(180deg,rgba(255,59,59,.16),rgba(255,59,59,.05));box-shadow:0 0 8px rgba(255,59,59,.2)"><div class="big-ic" style="color:#FF6B6B"><svg class="ic " width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6"/></svg></div><div><div class="lab" style="font-size:28px;font-weight:600">Format Data</div><div class="note" style="margin-top:8px;font-size:19px">Removes ALL user data including internal storage and encryption</div></div></div><div class="panel" style="left:24px;top:506px;width:1232px;height:150px;"><div class="h2">ADVANCED WIPE · selectable partitions</div><div style="display:flex;flex-wrap:wrap;gap:12px 28px;padding:6px 16px;font-weight:500;font-size:20px"><span style="display:flex;gap:10px;align-items:center"><span class="chk on"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.500l5 5L20 6.500"/></svg></span>Cache</span><span style="display:flex;gap:10px;align-items:center"><span class="chk on"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.500l5 5L20 6.500"/></svg></span>Dalvik / ART</span><span style="display:flex;gap:10px;align-items:center"><span class="chk "></span>Data</span><span style="display:flex;gap:10px;align-items:center"><span class="chk "></span>System</span><span style="display:flex;gap:10px;align-items:center"><span class="chk "></span>Vendor</span><span style="display:flex;gap:10px;align-items:center"><span class="chk "></span>microSD</span><span style="display:flex;gap:10px;align-items:center"><span class="chk "></span>USB OTG</span><span style="display:flex;gap:10px;align-items:center"><span class="chk "></span>Internal Storage</span></div><div style="padding:0 16px" class="note">Standard recovery wipe functions only. No partition table tools, resizing or disk manager exist in MUX Recovery.</div></div><div class="btn ghost" style="left:30px;top:684px;width:150px;height:54px;"><svg class="ic " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</div><div class="btn ghost" style="left:194px;top:684px;width:150px;height:54px;"><svg class="ic " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg>Home</div><div class="btn danger" style="left:980px;top:684px;width:270px;height:54px;"><svg class="ic " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.500l5 5L20 6.500"/></svg>Continue</div><div class="scrim"></div><div class="dlg" style="left:330px;top:250px;width:620px;height:290px;"><div style="text-align:center;margin-top:26px;color:#FF4B4B"><svg class="ic " width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20z"/><path d="M12 9.500v5M12 17.200v.01"/></svg></div><div style="text-align:center;font-weight:600;font-size:30px;color:#FF5A5A;margin-top:6px">This operation may erase selected data</div><div style="text-align:center" class="note"><span style="color:#FFB3B3">Factory Reset · Data, Cache, ART/Dalvik</span></div></div><div class="btn" style="left:356px;top:456px;width:270px;height:62px;border-color:#CFE;background:rgba(255,255,255,.08);box-shadow:none"><span style="color:#fff"><svg class="ic " width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/></svg></span>Cancel</div><div class="btn danger" style="left:654px;top:456px;width:270px;height:62px;"><svg class="ic " width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.500l5 5L20 6.500"/></svg>Continue</div><div class="foot"><div class="l"><div class="chev"><i></i><i></i><i></i></div>XMR ELECTRONICS</div>
+      <div class="r">MUX DARK<div class="chev"><i></i><i></i><i></i></div></div></div></div><div class="caption">STATIC MOCKUP · destructive-operation confirmation (red dialog from the reference design) · NOT rendered by OrangeFox</div></div></body></html>

@@ -1,0 +1,21 @@
+file: /tmp/claude-0/-home-claude/cda8d3ea-76ce-5f6f-b16e-68a204de7816/scratchpad/misc_rebootrecovery.img
+size: 1048576 bytes (1.000 MiB)
+sha256: 3688feb47a255423b6d7e334a590c08f86d3ffc259e3ca4e3f854b4cbd6faa8e
+
+bootloader_message @0:
+  command   = 'boot-recovery'  (non-zero bytes: 13)
+  status    = ''  (non-zero bytes: 0)
+  recovery  = ''  (non-zero bytes: 0)
+  stage     = ''  (non-zero bytes: 0)
+  reserved  non-zero bytes: 0
+
+non-zero bytes per AOSP region:
+  bootloader_message   [0x00000-0x00800)     13
+  vendor space         [0x00800-0x04000)      0
+  wipe_package         [0x04000-0x08000)      0
+  system space         [0x08000-0x10000)     10
+  >64K                 [0x10000-0x100000)      0
+
+non-zero runs (gaps >64 B merged):
+  0x00000-0x0000c (13 B): b'boot-recovery'
+  0x08080-0x080c4 (69 B): b'\x01\x0c\x11\xb5j\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01roms'

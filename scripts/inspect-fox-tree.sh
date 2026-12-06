@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Read-only inspection of a synced OrangeFox tree. Writes plain-text evidence files to <out_dir>.
+# Usage: inspect-fox-tree.sh <fox_root> <out_dir> [device_path]
+# Nothing here modifies the tree. Every statement in docs/02 about the upstream GUI comes from this output.
+set -uo pipefail
+ROOT="${1:?fox_root}"; OUT="${2:?out_dir}"; DEV="${3:-device/lenovo/X505X}"
+mkdir -p "$OUT"; cd "$ROOT" || exit 1
+
+{ echo "# Repository commits (exact)"; echo
+  for p in bootable/recovery vendor/recovery "$DEV" device/qcom/common device/qcom/twrp-common; do
+    if [ -d "$p/.git" ] || git -C "$p" rev-parse >/dev/null 2>&1; then
+      printf '%-28s %s  branch=%s  %s\n' "$p" "$(git -C "$p" rev-parse HEAD)" \
+        "$(git -C "$p" rev-parse --abbrev-ref HEAD 2>/dev/null)" "$(git -C "$p" log -1 --format='%cs %s' 2>/dev/null)"
+    else printf '%-28s MISSING\n' "$p"; fi
+  done; } > "$OUT/commits.txt"
+
+{ echo "# GUI theme directories"; ls -la bootable/recovery/gui/theme 2>&1
+  echo; echo "# directories matching landscape/portrait"
+  find bootable/recovery -maxdepth 6 -type d \( -iname '*landscape*' -o -iname '*portrait*' \) 2>/dev/null | sort
+  echo; echo "# theme file count / size"; du -sh bootable/recovery/gui/theme 2>&1
+  echo; echo "# XML files in theme tree (first 200)"; find bootable/recovery/gui/theme -name '*.xml' 2>/dev/null | sort | head -200
+} > "$OUT/theme-layout.txt"
+
+{ echo "# TW_THEME handling"; grep -rn "TW_THEME" bootable/recovery vendor/recovery build/make 2>/dev/null | head -60
+  echo; echo "# Rotation handling (TW_ROTATION / RECOVERY_TOUCHSCREEN_*)"
+  grep -rnE "TW_ROTATION|ROTATION_|RECOVERY_TOUCHSCREEN_(SWAP_XY|FLIP_X|FLIP_Y)|TW_SCREEN_ROTATION" bootable/recovery 2>/dev/null | head -80
+  echo; echo "# 'landscape' mentions in recovery build files and GUI sources"
+  grep -rniE "landscape" bootable/recovery --include='*.mk' --include='*.cpp' --include='*.hpp' --include='*.h' --include='*.xml' 2>/dev/null | head -80
+} > "$OUT/theme-and-rotation.txt"
+
+{ echo "# Pointer / mouse / keyboard support in GUI + input code"
+  grep -rniE "mousecursor|EV_REL|REL_X|REL_WHEEL|BTN_LEFT|TW_USE_MOUSE|mouse" bootable/recovery/gui bootable/recovery/minuitwrp 2>/dev/null | head -150
+  echo; echo "# on-screen keyboard objects"; grep -rniE "<keyboard|keyboard" bootable/recovery/gui/theme --include='*.xml' -l 2>/dev/null | head -30
+  echo; echo "# keyboard source files"; find bootable/recovery/gui -iname '*keyboard*' 2>/dev/null
+} > "$OUT/input-support.txt"
+
+{ echo "# orangefox_build_vars.txt (upstream, verbatim)"; cat vendor/recovery/orangefox_build_vars.txt 2>&1
+} > "$OUT/orangefox_build_vars.txt"
+
+{ echo "# Product / lunch wiring"; ls -la "$DEV" 2>&1
+  echo; grep -n "PRODUCT_NAME\|PRODUCT_DEVICE\|inherit-product" "$DEV"/*.mk 2>/dev/null
+  echo; echo "# fox-related make files"; ls vendor/recovery 2>&1 | head -50; ls bootable/recovery/*.mk 2>&1
+  echo; echo "# dependencies declared by device tree"; cat "$DEV/twrp.dependencies" 2>&1
+} > "$OUT/product-wiring.txt"
+
+{ echo "# Brand strings that reach the user (candidates for MUX rebranding)"
+  grep -rnoiE "orangefox|orange fox|fox logo|twrp|teamwin" bootable/recovery/gui/theme --include='*.xml' 2>/dev/null | sort | uniq -c | sort -rn | head -60
+  echo; echo "# logo / splash image assets"; find bootable/recovery/gui/theme -iname '*logo*' -o -iname '*splash*' 2>/dev/null | head -40
+} > "$OUT/branding-surface.txt"
+
+{ echo "# Disk used by synced tree"; du -sh . 2>/dev/null; echo; df -h / | tail -2; } > "$OUT/tree-size.txt"
+echo "inspection written to $OUT"

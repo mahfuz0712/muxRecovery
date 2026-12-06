@@ -1,0 +1,75 @@
+#!/sbin/sh
+# MUX Recovery installer for Lenovo TB-X505X  (XMR Electronics)
+# Flashes ONE file, recovery.img, to the RECOVERY partition ONLY. It never touches boot, misc, aboot,
+# partition tables or any user data, and it never reboots by itself.
+#
+# STATUS: written and logic-tested on a host with a file standing in for the partition.
+#         NOT tested on a TB-X505X. Treat as UNVERIFIED until the owner runs it on hardware.
+#
+# Safety checks, in order (any failure aborts before a single byte is written):
+#   1. device check (X505X / TB-X505X)
+#   2. recovery.img present, non-empty, starts with ANDROID!
+#   3. SHA-256 of recovery.img matches sha256sum.txt shipped in this zip
+#   4. image fits in the REAL partition size read from the running device (not a build-time constant)
+#   5. after writing, the partition is read back and its SHA-256 compared to the image
+
+OUTFD="$2"; ZIPFILE="$3"
+PART="/dev/block/bootdevice/by-name/recovery"
+WORK="/tmp/mux-installer"
+# test hooks are honoured only when explicitly enabled (host-side logic tests)
+[ "$MUX_INSTALL_TEST" = "1" ] && { PART="$MUX_TEST_PART"; WORK="$MUX_TEST_WORK"; SKIP_DEVICE_CHECK=1; }
+
+ui()   { if [ -n "$OUTFD" ] && [ "$OUTFD" -gt 2 ] 2>/dev/null; then echo "ui_print $1" >&"$OUTFD"; echo "ui_print" >&"$OUTFD"; else echo "$1"; fi; }
+die()  { ui "ERROR: $1"; ui "Nothing was written."; exit 1; }
+sha()  { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
+
+ui "MUX Recovery installer - XMR Electronics"
+rm -rf "$WORK"; mkdir -p "$WORK" || die "cannot create $WORK"
+unzip -o "$ZIPFILE" recovery.img sha256sum.txt -d "$WORK" >/dev/null 2>&1
+IMG="$WORK/recovery.img"
+
+# 1. device check (props may be spoofed by the tree; accept any of the known names)
+if [ -z "$SKIP_DEVICE_CHECK" ]; then
+  ok=0
+  for p in ro.product.device ro.product.model ro.product.name ro.build.product; do
+    v="$(getprop $p 2>/dev/null | tr 'a-z' 'A-Z')"
+    case "$v" in X505X|TB-X505X|*"TB-X505X"*) ok=1;; esac
+  done
+  [ "$ok" = 1 ] || die "this package is only for the Lenovo TB-X505X"
+fi
+
+# 2. image sanity
+[ -s "$IMG" ] || die "recovery.img missing or empty in the zip"
+[ "$(head -c 8 "$IMG")" = "ANDROID!" ] || die "recovery.img is not an Android boot image"
+IMGSIZE=$(wc -c < "$IMG" | tr -d ' ')
+
+# 3. checksum
+WANT="$(cut -d' ' -f1 "$WORK/sha256sum.txt" 2>/dev/null)"; GOT="$(sha "$IMG")"
+[ -n "$WANT" ] && [ "$WANT" = "$GOT" ] || die "checksum mismatch (zip is damaged)"
+ui "Image OK: $IMGSIZE bytes, sha256 ${GOT%"${GOT#????????????}"}..."
+
+# 4. real partition capacity
+[ -e "$PART" ] || die "recovery partition not found at $PART"
+if [ -b "$PART" ]; then
+  REAL="$(blockdev --getsize64 "$PART" 2>/dev/null)"
+  if [ -z "$REAL" ]; then
+    B="$(basename "$(readlink -f "$PART")")"; S="$(cat /sys/class/block/$B/size 2>/dev/null)"
+    [ -n "$S" ] && REAL=$((S * 512))
+  fi
+else REAL="$(wc -c < "$PART" | tr -d ' ')"; fi
+[ -n "$REAL" ] && [ "$REAL" -gt 0 ] 2>/dev/null || die "cannot read the real size of the recovery partition"
+ui "Recovery partition capacity (read from device): $REAL bytes"
+[ "$IMGSIZE" -le "$REAL" ] || die "image ($IMGSIZE B) is larger than the partition ($REAL B)"
+
+# 5. write, read back, compare
+ui "Writing recovery partition..."
+dd if="$IMG" of="$PART" bs=4096 conv=fsync 2>/dev/null || die_after_write=1
+[ -z "$die_after_write" ] || { ui "ERROR: write failed. The recovery partition may be damaged: do NOT reboot to Android; flash recovery again with fastboot."; exit 2; }
+sync
+BACK="$(head -c "$IMGSIZE" "$PART" | sha256sum | cut -d' ' -f1)"
+if [ "$BACK" != "$GOT" ]; then
+  ui "ERROR: read-back verification FAILED. Do NOT reboot to Android; reflash recovery with fastboot."; exit 3
+fi
+ui "Verified. MUX Recovery written to the recovery partition."
+ui "Reboot using Reboot > Recovery. The misc image is NOT touched by this installer."
+rm -rf "$WORK"; exit 0
