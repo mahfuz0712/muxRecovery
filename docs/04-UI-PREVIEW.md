@@ -12,6 +12,9 @@ Flashing a physical TB-X505X comes only after source validation, a successful ba
 
 Each mockup carries an amber strip under the screen: *"STATIC MOCKUP ... NOT rendered by OrangeFox"*. Rebuild with `python3 preview/build_mockups.py`.
 
+### Style revision (2026-12-06, owner request)
+Panels, buttons, dialogs, sliders and the outer frame use **cut (chamfered) corners** - top-left and bottom-right - instead of rounded corners, matching the owner's flashlight-app screenshot; checkboxes, toggles, tags and bars are square; the history panel carries a cyan label tab. Source: `preview/build_mockups.py` (CSS `clip-path`). Glow shadows were dropped because clipping removes them. This is still a static mockup, not an OrangeFox render, and every screen needs the owner's approval again.
+
 ### Screens for approval
 | # | File | Notes |
 |---|---|---|

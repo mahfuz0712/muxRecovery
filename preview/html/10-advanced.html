@@ -1,13 +1,18 @@
 <!doctype html><html><head><meta charset="utf-8"><title>Advanced</title><style>
 @font-face{font-family:'MuxUI';src:url('../fonts/Jura-Light.ttf');font-weight:300}
 @font-face{font-family:'MuxUI';src:url('../fonts/Jura-Medium.ttf');font-weight:500 700}
-:root{--c:#00D9F5;--c-dim:rgba(0,217,245,.55);--c-panel:rgba(0,217,245,.085);--c-line:rgba(0,217,245,.50);--fg:#E8FBFF;--mute:#8FBFC8}
+:root{--k:16px;--ki:14.8px;--c:#00D9F5;
+--cut:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));
+--cuti:polygon(var(--ki) 0,100% 0,100% calc(100% - var(--ki)),calc(100% - var(--ki)) 100%,0 100%,0 var(--ki));
+--cut22:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px);
+--cut22i:polygon(21.4px 0,100% 0,100% calc(100% - 21.4px),calc(100% - 21.4px) 100%,0 100%,0 21.4px);--c-dim:rgba(0,217,245,.55);--c-panel:rgba(0,217,245,.085);--c-line:rgba(0,217,245,.80);--fg:#E8FBFF;--mute:#8FBFC8}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)}
 .wrap{width:1280px}
 .screen{position:relative;width:1280px;height:800px;background:#000;overflow:hidden}
 .caption{width:1280px;height:44px;background:#14110a;color:#E9B44C;font:500 15px/44px 'MuxUI',sans-serif;padding:0 20px;letter-spacing:.3px;border-top:2px solid #E9B44C}
-.hud{position:absolute;inset:8px;border:1px solid var(--c-dim);border-radius:18px;pointer-events:none}
+.hud{position:absolute;inset:8px;background:var(--c-dim);clip-path:var(--cut22);pointer-events:none}
+.hud::before{content:'';position:absolute;inset:1px;background:#000;clip-path:var(--cut22i)}
 .ic{flex:none}
 /* header */
 .hdr{position:absolute;left:24px;right:24px;top:18px;height:84px;display:flex;align-items:center;gap:20px}
@@ -23,7 +28,10 @@ html,body{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)}
 .hdr.small .status{margin-top:0;align-self:center}
 .crumb{font-weight:500;font-size:18px;letter-spacing:3px;color:var(--mute);margin-left:6px}
 /* panels */
-.panel{background:linear-gradient(180deg,rgba(0,217,245,.12),rgba(0,217,245,.05));border:1px solid var(--c-line);border-radius:12px;box-shadow:0 0 8px rgba(0,217,245,.14),inset 0 0 14px rgba(0,217,245,.07);position:absolute}
+.panel{--bc:var(--c-line);--fill:linear-gradient(180deg,rgba(0,217,245,.12),rgba(0,217,245,.05));background:var(--bc);clip-path:var(--cut);position:absolute}
+.panel::before,.btn::before,.dlg::before,.slider::before{content:'';position:absolute;inset:1.5px;background-color:#000;background-image:var(--fill);clip-path:var(--cuti);z-index:-1}
+.panel>*{position:relative}
+.tab{position:absolute!important;left:30px;top:0;height:26px;padding:0 14px 0 12px;background:var(--c);color:#001418;font-weight:700;font-size:15px;letter-spacing:2px;line-height:26px;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px)}
 .card{padding:14px 18px;display:flex;gap:14px}
 .card .lab{font-weight:500;font-size:19px;color:#DDF7FC}
 .card .val{font-weight:700;font-size:38px;line-height:1.05;margin-top:2px}
@@ -31,13 +39,12 @@ html,body{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)}
 .card .val.ok{color:var(--c)}
 .card .mut{font-weight:500;font-size:21px;color:var(--mute);margin-top:6px}
 .card .big-ic{color:var(--c);margin-top:2px}
-.btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;border:1.5px solid var(--c);border-radius:16px;
-  background:linear-gradient(180deg,rgba(0,217,245,.22),rgba(0,217,245,.07));font-weight:600;font-size:23px;color:#F2FDFF;
-  box-shadow:0 0 8px rgba(0,217,245,.22),inset 0 0 10px rgba(0,217,245,.10)}
+.btn{--bc:var(--c);--fill:linear-gradient(180deg,rgba(0,217,245,.22),rgba(0,217,245,.07));position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--bc);clip-path:var(--cut);
+  font-weight:600;font-size:23px;color:#F2FDFF}
 .btn .ic{color:var(--c)}
-.btn.ghost{background:rgba(0,217,245,.05);border-color:var(--c-dim);font-size:20px}
-.btn.primary{background:linear-gradient(180deg,rgba(0,217,245,.45),rgba(0,217,245,.18));color:#fff}
-.btn.danger{border-color:#FF3B3B;background:linear-gradient(180deg,rgba(255,59,59,.28),rgba(255,59,59,.08));box-shadow:0 0 8px rgba(255,59,59,.25)}
+.btn.ghost{--bc:var(--c-dim);--fill:linear-gradient(rgba(0,217,245,.05),rgba(0,217,245,.05));font-size:20px}
+.btn.primary{--fill:linear-gradient(180deg,rgba(0,217,245,.45),rgba(0,217,245,.18));color:#fff}
+.btn.danger{--bc:#FF3B3B;--fill:linear-gradient(180deg,rgba(255,59,59,.28),rgba(255,59,59,.08))}
 .btn.danger .ic{color:#FF6B6B}
 .btn.disabled{opacity:.38}
 .foot{position:absolute;left:30px;right:30px;bottom:22px;height:30px;display:flex;align-items:center;justify-content:space-between;
@@ -52,24 +59,26 @@ html,body{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)}
 .row .meta{margin-left:auto;color:var(--mute);font-size:18px}
 .row.sel{background:rgba(0,217,245,.20);box-shadow:inset 3px 0 0 var(--c)}
 .row .ic{color:var(--c)}
-.chk{width:24px;height:24px;border:1.5px solid var(--c);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--c);flex:none}
+.chk{width:24px;height:24px;border:1.5px solid var(--c);border-radius:0;display:flex;align-items:center;justify-content:center;color:var(--c);flex:none}
 .chk.on{background:rgba(0,217,245,.30)}
-.tog{width:52px;height:26px;border:1.5px solid var(--c);border-radius:14px;position:relative;flex:none;margin-left:auto}
-.tog::after{content:'';position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:50%;background:var(--mute)}
+.tog{width:52px;height:26px;border:1.5px solid var(--c);border-radius:0;position:relative;flex:none;margin-left:auto}
+.tog::after{content:'';position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:0;background:var(--mute)}
 .tog.on{background:rgba(0,217,245,.35)}.tog.on::after{left:28px;background:var(--c)}
 .h2{font-weight:600;font-size:21px;letter-spacing:3px;color:var(--c);padding:12px 16px 6px}
 .path{display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:500;font-size:19px;color:#CFF3FA;height:44px}
-.tag{font-size:15px;letter-spacing:2px;border:1px solid var(--c-dim);border-radius:6px;padding:2px 8px;color:var(--c)}
+.tag{font-size:15px;letter-spacing:2px;border:1px solid var(--c-dim);border-radius:0;padding:2px 8px;color:var(--c)}
 .tag.warn{color:#FFB020;border-color:#FFB020}
-.slider{position:absolute;height:58px;border:1.5px solid var(--c);border-radius:30px;background:rgba(0,217,245,.07);display:flex;align-items:center;padding:0 6px}
-.slider .knob{width:96px;height:44px;border-radius:24px;background:linear-gradient(180deg,rgba(0,217,245,.6),rgba(0,217,245,.25));display:flex;align-items:center;justify-content:center}
+.slider{--bc:var(--c);--fill:linear-gradient(rgba(0,217,245,.07),rgba(0,217,245,.07));position:absolute;height:58px;background:var(--bc);clip-path:var(--cut);display:flex;align-items:center;padding:0 6px}
+.slider .knob{width:96px;height:44px;background:linear-gradient(180deg,rgba(0,217,245,.6),rgba(0,217,245,.25));clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);display:flex;align-items:center;justify-content:center;position:relative}
 .slider .t{flex:1;text-align:center;font-weight:600;font-size:20px;letter-spacing:3px;color:var(--mute)}
-.bar{height:14px;border:1px solid var(--c);border-radius:8px;overflow:hidden;background:rgba(0,217,245,.06)}
+.bar{height:14px;border:1px solid var(--c);border-radius:0;overflow:hidden;background:rgba(0,217,245,.06)}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,rgba(0,217,245,.9),rgba(0,217,245,.6))}
 .segs{display:flex;gap:3px;height:24px}.segs i{flex:1;background:rgba(0,217,245,.9)}.segs i.o{background:rgba(0,217,245,.18)}
 .note{font-weight:500;font-size:17px;color:var(--mute);line-height:1.35}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.62)}
-.dlg{position:absolute;border:2px solid #FF3B3B;border-radius:18px;background:linear-gradient(180deg,rgba(120,10,10,.78),rgba(60,0,0,.86));box-shadow:0 0 22px rgba(255,59,59,.45),inset 0 0 18px rgba(255,59,59,.18)}
+.dlg{--bc:#FF3B3B;--fill:linear-gradient(180deg,rgba(120,10,10,.9),rgba(60,0,0,.94));position:absolute;background:var(--bc);clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
+.dlg::before{clip-path:polygon(25.4px 0,100% 0,100% calc(100% - 25.4px),calc(100% - 25.4px) 100%,0 100%,0 25.4px);inset:2px}
+.dlg>*{position:relative}
 </style></head>
 <body><div class="wrap"><div class="screen"><div class="hud"></div><div class="hdr small"><img src="../../assets/brand/xmr-logo.png" alt="XMR Electronics"><div class="ttl">Advanced</div><div class="sp"></div>
           <div class="status"><span>12:45 AM</span><span style="display:flex;gap:8px;align-items:center"><svg class="ic " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="17" rx="2"/><path d="M10 2h4M12.500 8l-2.500 4h4l-2.500 4"/></svg>87%</span></div></div><div class="panel card" style="left:24px;top:100px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M9 20h6M12 15v5M8 8h.01M16 8h.01"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">ADB &amp; Sideload</div><div class="note" style="font-size:18px;margin-top:4px">sideload packages from a computer</div></div></div><div class="panel card" style="left:650px;top:100px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">Terminal</div><div class="note" style="font-size:18px;margin-top:4px">shell inside recovery</div></div></div><div class="panel card" style="left:24px;top:220px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a1.500 1.500 0 011.500-1.500H9l2 2.500h8.500A1.500 1.500 0 0121 8.500V18a1.500 1.500 0 01-1.500 1.500h-15A1.500 1.500 0 013 18z"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">File Manager</div><div class="note" style="font-size:18px;margin-top:4px">copy · move · rename · chmod</div></div></div><div class="panel card" style="left:650px;top:220px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l4 4v16H6zM9 11h7M9 14h7M9 17h5"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">Copy Log</div><div class="note" style="font-size:18px;margin-top:4px">save recovery.log to storage</div></div></div><div class="panel card" style="left:24px;top:340px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-3-6.200M20 4v5h-5"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">Reboot</div><div class="note" style="font-size:18px;margin-top:4px">System · Recovery · Bootloader</div></div></div><div class="panel card" style="left:650px;top:340px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M6.500 6.500a8 8 0 1011 0"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">Power Off</div><div class="note" style="font-size:18px;margin-top:4px">shut the tablet down</div></div></div><div class="panel card" style="left:24px;top:460px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">Fix Contexts</div><div class="note" style="font-size:18px;margin-top:4px">restore file security contexts</div></div></div><div class="panel card" style="left:650px;top:460px;width:606px;height:104px;align-items:center;gap:20px"><div class="big-ic" style="margin-top:0"><svg class="ic " width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></svg></div><div><div class="lab" style="font-size:26px;font-weight:600">Screen / Input</div><div class="note" style="font-size:18px;margin-top:4px">brightness · input devices</div></div></div><div class="panel" style="left:24px;top:590px;width:1232px;height:70px;"><div style="padding:10px 16px" class="note">Only functions that already exist in the recovery are listed. There is no Disks, partition inspector or partition-table tool in MUX Recovery.</div></div><div class="btn ghost" style="left:30px;top:684px;width:150px;height:54px;"><svg class="ic " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</div><div class="btn ghost" style="left:194px;top:684px;width:150px;height:54px;"><svg class="ic " width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M6 10v10h12V10"/></svg>Home</div><div class="foot"><div class="l"><div class="chev"><i></i><i></i><i></i></div>XMR ELECTRONICS</div>
