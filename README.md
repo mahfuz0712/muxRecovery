@@ -4,7 +4,7 @@
 
 The intended interface is a black-and-cyan MUX design with a landscape-first layout at the device's target display geometry. **Landscape operation is not yet implemented or hardware-verified.** The current device tree selects OrangeFox's existing portrait theme; a complete theme/layout and display-input audit is still required.
 
-> **Current status (2026-12-06):** The unmodified OrangeFox baseline **compiles** in CI (recovery.img 39,417,856 bytes). Structural validation has not yet passed: the first validator assumed a gzip kernel and crashed; a signature-based validator with tests is in PR #4. No MUX theme has been applied, no image has been flashed or booted, and nothing is hardware-verified.
+> **Current status (2026-12-06):** The unmodified OrangeFox baseline **compiles** in CI (recovery.img 39,417,856 bytes). Structural validation **passes** (`STRUCTURE OK`, run 47641934415) after the first validator was fixed. No MUX theme has been applied, no image has been flashed or booted, and nothing is hardware-verified.
 
 Build success, structural validation, bootability and hardware testing are four separate levels; see [docs/02](docs/02-ORANGEFOX-AUDIT.md).
 
