@@ -1,6 +1,17 @@
 # 02 - OrangeFox compatibility audit
 
-**Status: IN PROGRESS.** This document separates facts already established from the live CI inspection that is currently running. It must be updated from the audit artifact before Phase B is marked complete.
+**Status (2026-12-06): Phase B source audit complete; Phase C compile confirmed; Phase D structural validation FAILED on a validator bug (fixed in PR #4, not yet re-run on the real image).**
+
+Four different claims are kept separate throughout this repo:
+
+| Level | Meaning | Baseline state |
+|---|---|---|
+| 1. Build success | the source compiled and produced files | **CONFIRMED** (run 47635576463) |
+| 2. Structural validation | header / kernel / ramdisk parse correctly | **NOT YET PASSED** - validator v1 crashed; v2 not yet run on the real image |
+| 3. Bootability | the image starts on a TB-X505X | **UNVERIFIED** - no device |
+| 4. Hardware testing | touch, display, USB, storage, decrypt, etc. | **UNVERIFIED** - no device |
+
+Levels 1-2 never imply 3-4.
 
 ## 1. Selected source architecture
 
@@ -64,6 +75,15 @@ The current CI audit is expected to report:
 
 No OrangeFox-rendered screenshot or hardware test has been produced yet. Static files in `preview/` remain design mockups only; see [04-UI-PREVIEW.md](04-UI-PREVIEW.md).
 
+## 5b. Baseline build result (run 47635576463, push to `main`)
+
+- `lunch twrp_X505X-eng` + `mka adbd recoveryimage`: **compiled successfully**, about 42 minutes on a GitHub-hosted runner (OrangeFox sync ~4 min).
+- Produced `recovery.img` = **39,417,856 bytes** (37.6 MiB, 39.4 MB; under the 65 MB target) and an OrangeFox flashable ZIP of 61,428,613 bytes. The ZIP is upstream's installer - **do not use it in place of the MUX installer**.
+- Validation step: **failed**, `gzip.BadGzipFile: Not a gzipped file (b'\xd0\r')` raised at `scripts/validate-image.py` line 65 (validator v1).
+- **Cause: validator bug, not an image defect.** v1 assumed the kernel is gzip. The bytes `d0 0d` are the start of the flattened-device-tree magic `d0 0d fe ed`, i.e. the blob begins with a DTB, not a gzip stream. The prebuilt `Image.gz-dtb` is gzip+DTB (gzip first), so a DTB-first layout in the packaged image is **inferred, not yet confirmed** - the v2 run will print the real layout.
+- v2 (PR #4) detects every format by signature (gzip, xz, lzma, bz2, lz4, zstd, raw arm64 `Image`, leading/appended DTB), fails with a message instead of a traceback on malformed or truncated input, and has 19 fixture tests. See [PHASES.md](PHASES.md).
+- Is `recovery.img` the right file to publish? It is the file `mka recoveryimage` emits for the `recovery` partition image (not the OrangeFox ZIP). Publishing it as an artifact is fine; flashing it is **not** authorised by anything in this repo.
+
 ## 6. Build status
 
 | Evidence | Status |
@@ -71,13 +91,13 @@ No OrangeFox-rendered screenshot or hardware test has been produced yet. Static 
 | OrangeFox baseline source selected | CONFIRMED |
 | Device-tree commit pinned in workflow | CONFIRMED |
 | Main-branch audit workflow activated | CONFIRMED |
-| Current source audit run | IN PROGRESS; inspect Actions run and artifact |
-| Successful unmodified OrangeFox image build | NOT YET CONFIRMED |
-| Image validation and size report | PENDING successful build |
+| Source audit (GUI, theme, input, rotation) | DONE; see [06](06-LANDSCAPE-UI-PROPOSAL.md) and [05](05-DEVICE-TREE-AUDIT.md) |
+| Successful unmodified OrangeFox image build | CONFIRMED (compile only), 39,417,856 B |
+| Image structural validation | FAILED in v1 (validator bug); v2 awaiting re-run |
 | Landscape OrangeFox theme rendered by the real GUI | NOT YET IMPLEMENTED |
 | Boot and input behavior on TB-X505X | UNVERIFIED; no device test |
 
-Do not mark Phases B-D complete until the corresponding CI evidence is reviewed. Do not start Phase E until the baseline build/validation gates and the owner's per-screen preview approval are satisfied.
+Phase D stays open until v2 passes on the real image. Do not mark Phases B-D complete until the corresponding CI evidence is reviewed. Do not start Phase E until the baseline build/validation gates and the owner's per-screen preview approval are satisfied.
 
 ## 7. Licensing and redistribution
 
