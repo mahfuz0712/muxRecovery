@@ -39,6 +39,16 @@ Because the BCB only says "boot the recovery partition", it is independent of wh
 
 So: recovery image only is sufficient for the first install; a MUX-specific installer ZIP is provided for updates. The orangefox.download page for this device mentions no installer ZIP (VERIFIED) - its "extract recovery.img from the ZIP" step only means the release archive contains the image.
 
+### MUX zip built by CI (`scripts/make-mux-zip.sh`) - the OrangeFox-style flow requested by the owner
+
+Owner's intended flow, same as OrangeFox: **(1)** `fastboot flash recovery <image>`, **(2)** boot into the recovery, **(3)** `adb sideload MUX-Recovery-X505X-<date>-<sha>.zip` to finish the install.
+
+What the upstream installer does (VERIFIED from its source, printed by CI run 47671077380): checks the device codename, checks the zip's image fits the recovery partition, flashes `recovery.img` to the recovery partition (`flash_image`, else `dd`), renames the stock `install-recovery.sh` / `recovery-from-boot.p` style files so Android cannot overwrite the recovery on boot, resets old settings, and copies the extras to the internal SD (`Fox/`, including Magisk, uninstall.zip and AromaFM). A/B and vendor_boot branches exist in the script but are not used by this non-A/B device.
+
+The CI zip is that same installer with **only the user-visible messages rewritten** to "MUX Recovery" (attribution "Based on OrangeFox (GPL-3.0)" kept) and the MUX `recovery.img` inside; the script fails if anything but message lines changed. The zip is re-signed with upstream's `sign_zip.sh` when it runs in CI (the report states whether signing worked). **Owner decision (2026-12-06): no Magisk, no Magisk uninstaller and no AromaFM in the MUX zip or image distribution.** The script strips `sdcard/Fox/FoxFiles/*` from the upstream zip. Users who want Magisk download it from the official Magisk GitHub releases and sideload/flash it with MUX. Note: the recovery image itself still contains `magiskboot` (about 1.2 MB, used by upstream features and the A/B installer path); removing it is an engine/build-variable change that is not made yet.
+
+**UNVERIFIED on hardware**: neither the fastboot step nor the sideload step has been run on a TB-X505X. The two zips differ: the CI zip follows the OrangeFox flow; `installer/` (below) is a stricter, smaller alternative that also verifies SHA-256 and the real partition size.
+
 ### MUX installer ZIP (`installer/`, `scripts/make-installer-zip.py`)
 * Flashes `recovery.img` to `/dev/block/bootdevice/by-name/recovery` **only**; never touches boot, misc, aboot, partition tables or data; never reboots by itself.
 * Aborts before writing if: device is not X505X/TB-X505X, image is not an Android boot image, SHA-256 does not match `sha256sum.txt`, or the image is larger than the **real partition size read from the running device**. After writing it reads the partition back and compares SHA-256.
