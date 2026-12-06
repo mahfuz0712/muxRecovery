@@ -70,3 +70,16 @@ echo "inspection written to $OUT"
   echo; echo "# hardware keyboard handling (hardwarekeyboard.cpp head) and key mapping"; sed -n 1,60p bootable/recovery/gui/hardwarekeyboard.cpp 2>&1
   echo; echo "# fonts shipped in theme (names/sizes)"; find bootable/recovery/gui/theme -iname '*.ttf' -o -iname '*.otf' | xargs -r ls -l 2>/dev/null | head -20
 } > "$OUT/landscape-research.txt" 2>&1
+
+# ---- full portrait_hdpi theme dump (read-only evidence for the MUX landscape theme) ----
+# Printed to the job log by the workflow because Actions artifacts are not always retrievable by tooling.
+T=bootable/recovery/gui/theme
+{ echo "# theme directory tree (type, bytes, path)"
+  (cd "$T" && find . -type f -printf '%s\t%p\n' | sort -k2 | awk -F'\t' '{printf "%8d  %s\n",$1,$2}') 2>&1 | head -1500
+  echo; echo "# image dimensions (png) in portrait_hdpi and common"
+  (cd "$T" && find portrait_hdpi common -name '*.png' | sort | while read -r f; do printf '%s\t' "$f"; file -b "$f" | sed -E 's/PNG image data, //; s/, (8|16)-bit.*//'; done) 2>&1 | head -800
+  echo; echo "# portrait_hdpi XML files (full)"
+  (cd "$T" && find portrait_hdpi -name '*.xml' | sort | while read -r f; do echo; echo "=== FILE $f ($(wc -l < "$f") lines) ==="; cat "$f"; done) 2>&1
+  echo; echo "# gui theme-related C++ headers (object tag/attribute parsing lives in the .cpp files; headers listed for orientation)"
+  ls -l bootable/recovery/gui/*.cpp bootable/recovery/gui/*.hpp 2>&1 | awk '{print $5"\t"$9}'
+} > "$OUT/theme-dump.txt" 2>&1
