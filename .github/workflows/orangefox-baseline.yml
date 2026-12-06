@@ -154,7 +154,7 @@ jobs:
           mka adbd recoveryimage -j"$(nproc)" 2>&1 | tee "$CI_OUT/build.log"
 
       - name: Locate, validate and checksum image
-        if: ${{ (inputs.stage || 'build') == 'build' }}
+        if: ${{ env.STAGE == 'build' }}
         run: |
           set -e
           P="$FOX_DIR/out/target/product/$DEVICE"
