@@ -340,13 +340,13 @@ def keyboard():
         [("Tab", 1.5)] + [(k, 1) for k in "qwertyuiop[]"],
         [("Caps", 1.8)] + [(k, 1) for k in "asdfghjkl;'"] + [("Enter", 1.9)],
         [("Shift", 2.3)] + [(k, 1) for k in "zxcvbnm,./"] + [("Shift", 2.3)],
-        [("Ctrl", 1.5), ("Esc", 1.5), ("Space", 7), ("◀", 1.2), ("▲▼", 1.2), ("▶", 1.2)],
+        [("?123", 1.5), ("Ctrl", 1.3), ("Esc", 1.3), ("Space", 6), ("◀", 1.2), ("▲▼", 1.2), ("▶", 1.2)],
     ]
     out = '<div style="position:absolute;left:24px;top:342px;width:1232px;display:flex;flex-direction:column;gap:8px">'
     for r in rows:
         out += '<div style="display:flex;gap:8px">'
         for lab, w in r:
-            mod = lab in ("Caps", "Shift", "Tab", "Ctrl", "Esc", "Enter", "⌫")
+            mod = lab in ("Caps", "Shift", "Tab", "Ctrl", "Esc", "Enter", "⌫", "?123")
             out += (f'<div class="btn ghost" style="position:relative;flex:{w};height:62px;font-size:22px;border-radius:10px;gap:0;'
                     f'{"font-size:19px;color:var(--c)" if mod else ""}">{lab}</div>')
         out += '</div>'
