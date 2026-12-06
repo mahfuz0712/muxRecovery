@@ -66,13 +66,18 @@ def ic(name, size=26, cls=""):
 CSS = f"""
 @font-face{{font-family:'MuxUI';src:url('../fonts/Jura-Light.ttf');font-weight:300}}
 @font-face{{font-family:'MuxUI';src:url('../fonts/Jura-Medium.ttf');font-weight:500 700}}
-:root{{--c:{CYAN};--c-dim:rgba(0,217,245,.55);--c-panel:rgba(0,217,245,.085);--c-line:rgba(0,217,245,.50);--fg:#E8FBFF;--mute:#8FBFC8}}
+:root{{--k:16px;--ki:14.8px;--c:{CYAN};
+--cut:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k));
+--cuti:polygon(var(--ki) 0,100% 0,100% calc(100% - var(--ki)),calc(100% - var(--ki)) 100%,0 100%,0 var(--ki));
+--cut22:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px);
+--cut22i:polygon(21.4px 0,100% 0,100% calc(100% - 21.4px),calc(100% - 21.4px) 100%,0 100%,0 21.4px);--c-dim:rgba(0,217,245,.55);--c-panel:rgba(0,217,245,.085);--c-line:rgba(0,217,245,.80);--fg:#E8FBFF;--mute:#8FBFC8}}
 *{{box-sizing:border-box;margin:0;padding:0}}
 html,body{{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)}}
 .wrap{{width:1280px}}
 .screen{{position:relative;width:1280px;height:800px;background:#000;overflow:hidden}}
 .caption{{width:1280px;height:44px;background:#14110a;color:#E9B44C;font:500 15px/44px 'MuxUI',sans-serif;padding:0 20px;letter-spacing:.3px;border-top:2px solid #E9B44C}}
-.hud{{position:absolute;inset:8px;border:1px solid var(--c-dim);border-radius:18px;pointer-events:none}}
+.hud{{position:absolute;inset:8px;background:var(--c-dim);clip-path:var(--cut22);pointer-events:none}}
+.hud::before{{content:'';position:absolute;inset:1px;background:#000;clip-path:var(--cut22i)}}
 .ic{{flex:none}}
 /* header */
 .hdr{{position:absolute;left:24px;right:24px;top:18px;height:84px;display:flex;align-items:center;gap:20px}}
@@ -88,7 +93,10 @@ html,body{{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)
 .hdr.small .status{{margin-top:0;align-self:center}}
 .crumb{{font-weight:500;font-size:18px;letter-spacing:3px;color:var(--mute);margin-left:6px}}
 /* panels */
-.panel{{background:linear-gradient(180deg,rgba(0,217,245,.12),rgba(0,217,245,.05));border:1px solid var(--c-line);border-radius:12px;box-shadow:0 0 8px rgba(0,217,245,.14),inset 0 0 14px rgba(0,217,245,.07);position:absolute}}
+.panel{{--bc:var(--c-line);--fill:linear-gradient(180deg,rgba(0,217,245,.12),rgba(0,217,245,.05));background:var(--bc);clip-path:var(--cut);position:absolute}}
+.panel::before,.btn::before,.dlg::before,.slider::before{{content:'';position:absolute;inset:1.5px;background-color:#000;background-image:var(--fill);clip-path:var(--cuti);z-index:-1}}
+.panel>*{{position:relative}}
+.tab{{position:absolute!important;left:30px;top:0;height:26px;padding:0 14px 0 12px;background:var(--c);color:#001418;font-weight:700;font-size:15px;letter-spacing:2px;line-height:26px;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px)}}
 .card{{padding:14px 18px;display:flex;gap:14px}}
 .card .lab{{font-weight:500;font-size:19px;color:#DDF7FC}}
 .card .val{{font-weight:700;font-size:38px;line-height:1.05;margin-top:2px}}
@@ -96,13 +104,12 @@ html,body{{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)
 .card .val.ok{{color:var(--c)}}
 .card .mut{{font-weight:500;font-size:21px;color:var(--mute);margin-top:6px}}
 .card .big-ic{{color:var(--c);margin-top:2px}}
-.btn{{position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;border:1.5px solid var(--c);border-radius:16px;
-  background:linear-gradient(180deg,rgba(0,217,245,.22),rgba(0,217,245,.07));font-weight:600;font-size:23px;color:#F2FDFF;
-  box-shadow:0 0 8px rgba(0,217,245,.22),inset 0 0 10px rgba(0,217,245,.10)}}
+.btn{{--bc:var(--c);--fill:linear-gradient(180deg,rgba(0,217,245,.22),rgba(0,217,245,.07));position:absolute;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--bc);clip-path:var(--cut);
+  font-weight:600;font-size:23px;color:#F2FDFF}}
 .btn .ic{{color:var(--c)}}
-.btn.ghost{{background:rgba(0,217,245,.05);border-color:var(--c-dim);font-size:20px}}
-.btn.primary{{background:linear-gradient(180deg,rgba(0,217,245,.45),rgba(0,217,245,.18));color:#fff}}
-.btn.danger{{border-color:#FF3B3B;background:linear-gradient(180deg,rgba(255,59,59,.28),rgba(255,59,59,.08));box-shadow:0 0 8px rgba(255,59,59,.25)}}
+.btn.ghost{{--bc:var(--c-dim);--fill:linear-gradient(rgba(0,217,245,.05),rgba(0,217,245,.05));font-size:20px}}
+.btn.primary{{--fill:linear-gradient(180deg,rgba(0,217,245,.45),rgba(0,217,245,.18));color:#fff}}
+.btn.danger{{--bc:#FF3B3B;--fill:linear-gradient(180deg,rgba(255,59,59,.28),rgba(255,59,59,.08))}}
 .btn.danger .ic{{color:#FF6B6B}}
 .btn.disabled{{opacity:.38}}
 .foot{{position:absolute;left:30px;right:30px;bottom:22px;height:30px;display:flex;align-items:center;justify-content:space-between;
@@ -117,24 +124,26 @@ html,body{{background:#000;font-family:'MuxUI','Jura',sans-serif;color:var(--fg)
 .row .meta{{margin-left:auto;color:var(--mute);font-size:18px}}
 .row.sel{{background:rgba(0,217,245,.20);box-shadow:inset 3px 0 0 var(--c)}}
 .row .ic{{color:var(--c)}}
-.chk{{width:24px;height:24px;border:1.5px solid var(--c);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--c);flex:none}}
+.chk{{width:24px;height:24px;border:1.5px solid var(--c);border-radius:0;display:flex;align-items:center;justify-content:center;color:var(--c);flex:none}}
 .chk.on{{background:rgba(0,217,245,.30)}}
-.tog{{width:52px;height:26px;border:1.5px solid var(--c);border-radius:14px;position:relative;flex:none;margin-left:auto}}
-.tog::after{{content:'';position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:50%;background:var(--mute)}}
+.tog{{width:52px;height:26px;border:1.5px solid var(--c);border-radius:0;position:relative;flex:none;margin-left:auto}}
+.tog::after{{content:'';position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:0;background:var(--mute)}}
 .tog.on{{background:rgba(0,217,245,.35)}}.tog.on::after{{left:28px;background:var(--c)}}
 .h2{{font-weight:600;font-size:21px;letter-spacing:3px;color:var(--c);padding:12px 16px 6px}}
 .path{{display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:500;font-size:19px;color:#CFF3FA;height:44px}}
-.tag{{font-size:15px;letter-spacing:2px;border:1px solid var(--c-dim);border-radius:6px;padding:2px 8px;color:var(--c)}}
+.tag{{font-size:15px;letter-spacing:2px;border:1px solid var(--c-dim);border-radius:0;padding:2px 8px;color:var(--c)}}
 .tag.warn{{color:#FFB020;border-color:#FFB020}}
-.slider{{position:absolute;height:58px;border:1.5px solid var(--c);border-radius:30px;background:rgba(0,217,245,.07);display:flex;align-items:center;padding:0 6px}}
-.slider .knob{{width:96px;height:44px;border-radius:24px;background:linear-gradient(180deg,rgba(0,217,245,.6),rgba(0,217,245,.25));display:flex;align-items:center;justify-content:center}}
+.slider{{--bc:var(--c);--fill:linear-gradient(rgba(0,217,245,.07),rgba(0,217,245,.07));position:absolute;height:58px;background:var(--bc);clip-path:var(--cut);display:flex;align-items:center;padding:0 6px}}
+.slider .knob{{width:96px;height:44px;background:linear-gradient(180deg,rgba(0,217,245,.6),rgba(0,217,245,.25));clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);display:flex;align-items:center;justify-content:center;position:relative}}
 .slider .t{{flex:1;text-align:center;font-weight:600;font-size:20px;letter-spacing:3px;color:var(--mute)}}
-.bar{{height:14px;border:1px solid var(--c);border-radius:8px;overflow:hidden;background:rgba(0,217,245,.06)}}
+.bar{{height:14px;border:1px solid var(--c);border-radius:0;overflow:hidden;background:rgba(0,217,245,.06)}}
 .bar i{{display:block;height:100%;background:linear-gradient(90deg,rgba(0,217,245,.9),rgba(0,217,245,.6))}}
 .segs{{display:flex;gap:3px;height:24px}}.segs i{{flex:1;background:rgba(0,217,245,.9)}}.segs i.o{{background:rgba(0,217,245,.18)}}
 .note{{font-weight:500;font-size:17px;color:var(--mute);line-height:1.35}}
 .scrim{{position:absolute;inset:0;background:rgba(0,0,0,.62)}}
-.dlg{{position:absolute;border:2px solid #FF3B3B;border-radius:18px;background:linear-gradient(180deg,rgba(120,10,10,.78),rgba(60,0,0,.86));box-shadow:0 0 22px rgba(255,59,59,.45),inset 0 0 18px rgba(255,59,59,.18)}}
+.dlg{{--bc:#FF3B3B;--fill:linear-gradient(180deg,rgba(120,10,10,.9),rgba(60,0,0,.94));position:absolute;background:var(--bc);clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}}
+.dlg::before{{clip-path:polygon(25.4px 0,100% 0,100% calc(100% - 25.4px),calc(100% - 25.4px) 100%,0 100%,0 25.4px);inset:2px}}
+.dlg>*{{position:relative}}
 """
 
 def page(title, body, sample=True, caption=None, small=False, crumb=None, home=False):
@@ -198,7 +207,7 @@ def home(empty=False):
     def card(x, y, w, h, icon, inner): return abs_("panel card", x, y, w, h, f'<div class="big-ic">{ic(icon,40)}</div>{inner}')
     body = card(X[0], 118, c, 132, "cpu", cpu) + card(X[1], 118, c, 132, "ram", ram) + card(X[2], 118, c, 132, "storage", sto)
     body += card(X[0], 264, c, 112, "sd", sd) + card(X[1], 264, c, 112, "bathealth", bh) + card(X[2], 264, c, 112, "battery", bt)
-    body += abs_("panel", 20, 390, 1240, 170, f'<div style="padding:10px 20px"><div class="lab" style="font-weight:500;font-size:19px;display:flex;gap:10px;align-items:center">{ic("battery",20,"")}{hist_t}</div>'
+    body += abs_("panel", 20, 390, 1240, 170, f'<div class="tab">{hist_t.upper()}</div><div style="padding:34px 20px 10px">'
         f'<div style="display:flex;gap:14px;margin-top:4px"><div style="display:flex;flex-direction:column;justify-content:space-between;height:120px;font-size:17px;color:#CFF3FA"><span>100%</span><span>50%</span><span>0%</span></div><div style="flex:1;border-left:1px solid var(--c-dim);border-bottom:1px solid var(--c-dim)">{hist}</div></div></div>')
     acts = [("install", "Install"), ("backup", "Backup"), ("wipe", "Wipe"), ("mount", "Mount"), ("files", "Files"), ("settings", "Settings")]
     for i, (icon, lab) in enumerate(acts):
@@ -216,7 +225,7 @@ def storage_tabs(active=0):
     out = ""
     for i, (icon, n, m) in enumerate(names):
         out += abs_("panel card", 24 + i * 306, 96, 292, 70, f'<div class="big-ic" style="margin-top:6px">{ic(icon,30)}</div><div><div class="lab" style="font-size:19px">{n}</div><div class="note">{m}</div></div>',
-                    "align-items:center;" + ("box-shadow:0 0 12px rgba(0,217,245,.5);border-color:#00D9F5;background:rgba(0,217,245,.22)" if i == active else ""))
+                    "align-items:center;" + ("--bc:#00D9F5;--fill:linear-gradient(rgba(0,217,245,.22),rgba(0,217,245,.22))" if i == active else ""))
     return out
 
 def install():
@@ -255,7 +264,7 @@ def wipe_cards():
     for i, (icon, t, d, danger) in enumerate(cards):
         x = 24 + (i % 2) * 626; y = 100 + (i // 2) * 200
         out += abs_("panel card", x, y, 606, 180, f'<div class="big-ic" style="color:{"#FF6B6B" if danger else "var(--c)"}">{ic(icon,48)}</div><div><div class="lab" style="font-size:28px;font-weight:600">{t}</div><div class="note" style="margin-top:8px;font-size:19px">{d}</div></div>',
-                    "align-items:center;gap:22px;" + ("border-color:#FF6B6B;background:linear-gradient(180deg,rgba(255,59,59,.16),rgba(255,59,59,.05));box-shadow:0 0 8px rgba(255,59,59,.2)" if danger else ""))
+                    "align-items:center;gap:22px;" + ("--bc:#FF6B6B;--fill:linear-gradient(180deg,rgba(255,59,59,.16),rgba(255,59,59,.05))" if danger else ""))
     out += abs_("panel", 24, 506, 1232, 150, f'<div class="h2">ADVANCED WIPE · selectable partitions</div><div style="display:flex;flex-wrap:wrap;gap:12px 28px;padding:6px 16px;font-weight:500;font-size:20px">'
         + "".join(f'<span style="display:flex;gap:10px;align-items:center"><span class="chk {"on" if on else ""}">{ic("check",16) if on else ""}</span>{n}</span>' for n, on in
                   [("Cache", 1), ("Dalvik / ART", 1), ("Data", 0), ("System", 0), ("Vendor", 0), ("microSD", 0), ("USB OTG", 0), ("Internal Storage", 0)])
@@ -271,7 +280,7 @@ def confirm():
         f'<div style="text-align:center;margin-top:26px;color:#FF4B4B">{ic("warn",84)}</div>'
         f'<div style="text-align:center;font-weight:600;font-size:30px;color:#FF5A5A;margin-top:6px">This operation may erase selected data</div>'
         f'<div style="text-align:center" class="note"><span style="color:#FFB3B3">Factory Reset · Data, Cache, ART/Dalvik</span></div>')
-        + abs_("btn", 356, 456, 270, 62, f'<span style="color:#fff">{ic("x",26)}</span>Cancel', "border-color:#CFE;background:rgba(255,255,255,.08);box-shadow:none")
+        + abs_("btn", 356, 456, 270, 62, f'<span style="color:#fff">{ic("x",26)}</span>Cancel', "--bc:#CFE;--fill:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08))")
         + abs_("btn danger", 654, 456, 270, 62, f'{ic("check",26)}Continue'))
     return page("Wipe", base + dlg, caption="STATIC MOCKUP · destructive-operation confirmation (red dialog from the reference design) · NOT rendered by OrangeFox")
 
@@ -347,7 +356,7 @@ def keyboard():
         out += '<div style="display:flex;gap:8px">'
         for lab, w in r:
             mod = lab in ("Caps", "Shift", "Tab", "Ctrl", "Esc", "Enter", "⌫", "?123")
-            out += (f'<div class="btn ghost" style="position:relative;flex:{w};height:62px;font-size:22px;border-radius:10px;gap:0;'
+            out += (f'<div class="btn ghost" style="position:relative;flex:{w};height:62px;font-size:22px;gap:0;'
                     f'{"font-size:19px;color:var(--c)" if mod else ""}">{lab}</div>')
         out += '</div>'
     out += '</div>'
