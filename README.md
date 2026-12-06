@@ -1,36 +1,62 @@
-# MUX Recovery - by XMR Electronics
+# MUX Recovery — XMR Electronics
 
-**MUX Recovery = OrangeFox Recovery, rebranded and customized, for the Lenovo Tab M10 HD (TB-X505X).**
-It is not a new recovery engine and it is **not TWRP-based**. Black / cyan, landscape-only, 1280x800.
+**MUX Recovery is a planned MUX-branded OrangeFox Recovery build for the Lenovo Tab M10 HD (TB-X505X).** It uses the upstream OrangeFox recovery engine; this repository is not a new recovery engine.
 
-> **Project state: Phase 2 - OrangeFox baseline + UI preview.** No MUX customization exists in the recovery yet.
-> No build has been flashed or tested on a device. A compiled image is *not* proof of hardware compatibility.
+The intended interface is a black-and-cyan MUX design with a landscape-first layout at the device's target display geometry. **Landscape operation is not yet implemented or hardware-verified.** The current device tree selects OrangeFox's existing portrait theme; a complete theme/layout and display-input audit is still required.
+
+> **Current status (2026-12-06):** OrangeFox baseline migration is merged into `main`. The CI workflow is prepared for source audit and baseline build. No MUX theme has been applied to the recovery image, and no image has been confirmed to boot on a TB-X505X.
+
+## Project rules
+
+- `main` is the sole active development branch. `phase-2-orangefox-baseline` is retained as historical provenance, not as an active development branch.
+- The OrangeFox/AOSP source tree is synchronized at CI build time. The full upstream source tree is **not** vendored into this repository.
+- Keep upstream source references and device-tree revisions pinned in build evidence. Review licensing and redistribution terms before copying device-tree files, kernel images, or proprietary blobs into this repository or publishing a build.
+- Do not modify the recovery engine, flashing behavior, partition handling, kernel, or other recovery logic as part of the UI/theme phase.
+- Do not flash images from CI. A successful compile and image-format check do not prove that the image boots or works on hardware.
+- Anything not verified from source or hardware must be labelled **UNVERIFIED**.
 
 ## Repository layout
 
 ```
-.github/workflows/orangefox-baseline.yml   audit (sync+inspect) and unmodified OrangeFox baseline build
-docs/01-SOURCE-AUDIT.md                    Phase-1 audit (device tree / kernel / storage / USB facts) - partly superseded
-docs/02-ORANGEFOX-AUDIT.md                 Phase-2 audit: failed-run root cause, OrangeFox source, compatibility findings
-docs/03-INSTALL-AND-MISC.md                install sequence, misc_rebootrecovery.img analysis, installer ZIP decision
-docs/04-UI-PREVIEW.md                      pre-flash UI preview workflow, XML-vs-C++ change map, approval rule
-docs/PHASES.md                             phase plan
-docs/archive/baseline-twrp.yml.txt         old TWRP draft workflow (never succeeded; kept for the audit trail, NOT runnable)
-preview/                                   static mockups (HTML+PNG) of every screen + generator
-installer/  scripts/make-installer-zip.py  MUX-specific installer ZIP (never the OrangeFox ZIP)
-scripts/                                   size-report.sh, validate-image.py, inspect-fox-tree.sh, analyze-misc.py
-assets/reference/  assets/brand/           owner's reference design and XMR logo
-theme/  overlay/  patches/                 reserved for Phase E (MUX customization) - empty on purpose
-NOTICE.md                                  upstream attribution (required, keep)
+.github/workflows/orangefox-baseline.yml   OrangeFox source audit/build/validation workflow
+docs/                                      source audits, safety notes, UI plan and phase tracking
+docs/archive/                              historical TWRP workflow draft (not runnable)
+preview/                                   static HTML/PNG UI mockups and generator
+assets/                                    reference artwork and MUX brand assets
+installer/                                 experimental installer packaging (not used by baseline CI)
+scripts/                                   source inspection, image validation and size reporting
+theme/ overlay/ patches/                   reserved for the later MUX UI implementation
+NOTICE.md                                  upstream attribution and outstanding license checks
 ```
 
-## Safety rules
-* Nothing is flashed by CI or by Claude. Device testing is done by the owner.
-* **Never `fastboot boot` on this device.** Do not flash `misc_rebootrecovery.img` before reading `docs/03`.
-* No partition inspection/modification features (the "Disks" idea is cancelled). Standard Wipe / Format Data stay, with warnings.
-* Anything not verified is labelled UNVERIFIED. A build is "successful" only if the Actions run really passed.
-* Do not upload firmware backups, stock misc/persist dumps, keys or stock firmware to this public repo.
+## Build workflow
 
-## Running the workflow
-Actions -> "OrangeFox baseline (unmodified) - TB-X505X" -> Run workflow. `stage=audit` syncs and inspects only; `stage=build` does the full baseline build.
-(The workflow currently also has a temporary `push` trigger for the Phase-2 branch; remove it after merging to `main`.)
+Open **Actions → OrangeFox baseline (unmodified) - TB-X505X → Run workflow**.
+
+- `stage=audit`: synchronizes the selected OrangeFox source and pinned device tree, then inspects the real GUI/theme/display/input sources. This is the recommended first run.
+- `stage=build`: performs the full baseline build, validates the output image, calculates SHA-256, reports image size and uploads the build evidence as an Actions artifact.
+- A push to `main` affecting the workflow, scripts, or docs runs the lighter audit stage automatically.
+- Release publishing is optional and disabled by default.
+
+The workflow currently defaults to OrangeFox manifest branch `12.1` and device-tree commit `8cc1244beb42c8f678e0232e759ca1d81ca252b0`. These are build inputs, not proof of device compatibility; the Actions artifact records the actual synchronized revisions.
+
+## UI and landscape plan
+
+1. Complete a successful, reproducible unmodified OrangeFox baseline build.
+2. Inspect the synchronized OrangeFox GUI/theme implementation and determine which layout resources can support landscape without changing recovery logic.
+3. Build and review the MUX theme in static previews, then apply only supported theme/layout assets.
+4. If landscape requires device display rotation or touch-coordinate configuration beyond theme resources, document the exact change and get approval before modifying it.
+5. Keep dynamic metrics honest: show unavailable values rather than inventing CPU, RAM, battery-health, or graph data.
+6. Validate image structure and size in CI. Hardware behavior remains unverified until the owner can test the tablet.
+
+## Safety
+
+- Nothing in CI flashes a device.
+- Do not use `fastboot boot` on this device.
+- Do not flash `misc_rebootrecovery.img`; see [docs/03-INSTALL-AND-MISC.md](docs/03-INSTALL-AND-MISC.md) for the existing analysis and cautions.
+- The earlier “Disks” / partition-inspection concept is cancelled. Existing upstream wipe, format, mount, backup and restore behavior must remain unchanged.
+- Never commit firmware backups, stock `misc`/`persist` dumps, private keys, or stock firmware packages.
+
+## Licensing
+
+Read [NOTICE.md](NOTICE.md) before redistributing anything. The project still needs to settle the license for original MUX files, record the corresponding Lenovo kernel source, and verify redistribution terms for proprietary stock-derived blobs. Do not assume that a public repository means every binary may be redistributed.
