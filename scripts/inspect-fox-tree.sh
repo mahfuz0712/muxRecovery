@@ -83,3 +83,13 @@ T=bootable/recovery/gui/theme
   echo; echo "# gui theme-related C++ headers (object tag/attribute parsing lives in the .cpp files; headers listed for orientation)"
   ls -l bootable/recovery/gui/*.cpp bootable/recovery/gui/*.hpp 2>&1 | awk '{print $5"\t"$9}'
 } > "$OUT/theme-dump.txt" 2>&1
+
+# ---- installer / zip packaging evidence (what the OrangeFox ZIP does after a fastboot flash) ----
+{ echo "# vendor/recovery installer tree"
+  find vendor/recovery/installer -type f -printf '%s\t%p\n' 2>/dev/null | sort -k2 | head -80
+  for f in vendor/recovery/installer/META-INF/com/google/android/update-binary vendor/recovery/installer/META-INF/com/google/android/updater-script vendor/recovery/installer/INSTALL.txt; do
+    echo; echo "=== FILE $f ($(wc -l < "$f" 2>/dev/null) lines) ==="; cat "$f" 2>&1
+  done
+  echo; echo "# user-visible OrangeFox/Fox/TWRP strings in gui and strings resources (counts per file)"
+  grep -rciE "orangefox|orange fox|twrp|teamwin" bootable/recovery/gui/theme/portrait_hdpi bootable/recovery/gui/theme/common 2>/dev/null | grep -v ':0$' | sort -t: -k2 -nr | head -40
+} > "$OUT/installer-evidence.txt" 2>&1

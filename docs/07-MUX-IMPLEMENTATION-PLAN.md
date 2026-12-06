@@ -1,0 +1,38 @@
+# 07 - MUX implementation plan (owner-approved UI direction)
+
+Owner approved the 12 cut-corner previews on 2026-12-06 (PR #6) and asked for MUX Recovery to be a **full rebrand of OrangeFox** (own name, own UI/UX, landscape-only), with the **same install flow as OrangeFox**: flash the image with fastboot, then `adb sideload` a MUX zip. Base stays OrangeFox; no engine, kernel, partition or flashing-logic changes.
+
+Nothing below is built or hardware-tested unless stated.
+
+## What the evidence says about the work
+
+- `portrait_hdpi` declares 1080x1920 and drives layout with ~509 position variables in `resources/vars.xml`; pages (main, install, wipe, backup, restore, mount, files, settings, advanced, reboot, dialogs, keyboard templates, navbar/statusbar templates, fox/customization/rmmanager) use them. Rotating or rescaling this theme does not give a usable landscape UI. A landscape theme means re-laying-out each page against 1280x800 while keeping every `<action>`, page name and variable the engine and other pages rely on (theme-dump evidence: CI run 47670266576, PR #7).
+- No host renderer exists for the OrangeFox GUI. Layout mistakes would only show up on a device or in a 45-minute CI build.
+- The TWRP branch of the device tree already holds landscape settings for this tablet (`TW_ROTATION := 90`, `RECOVERY_TOUCHSCREEN_SWAP_XY/FLIP_Y`), a better starting point than guessing. Correctness is still hardware-only.
+
+## Stages (each is its own PR; none is merged by Claude)
+
+| Stage | Content | Verification |
+|---|---|---|
+| 0 | Evidence: theme dump + installer/branding dump in CI log (PR #7) | CI log |
+| 1 | **Install flow + identity**: MUX-named image and zip, MUX zip that works like the OrangeFox one (fastboot flash, then sideload), product/string rename outside the GUI, GPL/legal notices kept | CI build; zip structure checks |
+| 2 | **Preview renderer**: small host tool that renders the *real* theme XML subset (variables, conditions, fill/image/text/button/list) to PNG so landscape pages can be checked before a build; clearly labelled as our interpretation, not OrangeFox's renderer | compared against known portrait output |
+| 3 | **Landscape theme `mux_landscape`** (copied into the tree at build time, upstream tree untouched): colours, cut-corner assets, 1280x800 layouts page by page, home dashboard, English-only soft keyboard, branding removed from the GUI | renderer + CI build + structural validator |
+| 4 | **Rotation/touch** build variables for landscape lock (TW_ROTATION 90 + touch swap/flip as in the TWRP branch), as a separate, explicitly approved change | HARDWARE-ONLY |
+| 5 | Size pass (extra-languages font 5 MB, unused fonts/themes), docs, final CI | size report |
+
+Stage order may change: 1 can ship early since it needs no layout work.
+
+## Rules kept
+
+- No flashing from CI; never `fastboot boot`.
+- No claims of bootability or hardware compatibility without a device test.
+- Dashboard shows only real values; unavailable ones read "Not Available".
+- No Disks / partition tools.
+- Upstream licence notices stay (NOTICE.md, an About / Licenses page).
+- Anything bundled in the OrangeFox zip (Magisk.zip, uninstall.zip, AromaFM.zip, fox.bashrc) is third-party/upstream content; whether MUX ships it is a decision for stage 1 and a licence check.
+
+## Open questions for the owner
+
+1. Should the MUX zip also carry Magisk/AromaFM like the OrangeFox one, or only the recovery image plus installer logic?
+2. Final product string: "MUX Recovery" with "XMR Electronics Edition" under it, as in the previews?
