@@ -6,9 +6,9 @@
 | Phase | Name | State |
 |---|---|---|
 | A | Repository audit | done (docs/01, docs/02) |
-| B | OrangeFox compatibility audit | **in progress** - main-branch CI source audit running; review its artifact before closing (docs/02) |
-| C | Baseline OrangeFox build | **not yet confirmed** - this PR configures a full build automatically after merge to `main`; image must be produced by Actions |
-| D | Baseline validation | **pending** successful C build and image validation |
+| B | OrangeFox compatibility audit | **done** - GUI/theme/input/rotation audit in docs/02, docs/05 (device tree), docs/06 (landscape) |
+| C | Baseline OrangeFox build | **compile confirmed** (run 47635576463, recovery.img 39,417,856 B). Compile success only - not bootability |
+| D | Baseline validation | **open** - validator v1 failed (gzip assumption); v2 + tests in PR #4, must pass on the real image |
 | E | MUX customization | **blocked** until C/D done and UI previews approved |
 | F | Final validation | after E |
 

@@ -50,3 +50,23 @@ mkdir -p "$OUT"; cd "$ROOT" || exit 1
 
 { echo "# Disk used by synced tree"; du -sh . 2>/dev/null; echo; df -h / | tail -2; } > "$OUT/tree-size.txt"
 echo "inspection written to $OUT"
+
+# ---- landscape / theme-system research evidence (read-only) ----
+{ echo "# OF_LANDSCAPE_MODE and related switches (with context)"
+  grep -rn -B2 -A6 "OF_LANDSCAPE_MODE" bootable/recovery vendor/recovery "$DEV" build 2>/dev/null | head -160
+  echo; echo "# bootable/recovery/orangefox_soong.mk (first 140 lines)"; sed -n 1,140p bootable/recovery/orangefox_soong.mk 2>&1
+  echo; echo "# minuitwrp/graphics.cpp 340-410"; sed -n 340,410p bootable/recovery/minuitwrp/graphics.cpp 2>&1
+  echo; echo "# gui/libguitwrp_defaults.go 150-235 (theme selection)"; sed -n 150,235p bootable/recovery/gui/libguitwrp_defaults.go 2>&1
+  echo; echo "# build vars mentioning screen/rotation/theme/landscape in orangefox_build_vars.txt"
+  grep -niE "screen|rotat|theme|landscape|portrait|density|dpi|height|width" vendor/recovery/orangefox_build_vars.txt 2>&1 | head -60
+  echo; echo "# all OF_* / FOX_* screen-ish variables read by the build (names only)"
+  grep -rhoE "\b(OF|FOX)_[A-Z_]*(SCREEN|ROTAT|LANDSCAPE|PORTRAIT|DPI|THEME|STATUS|NAVBAR|CUTOUT|HEIGHT|WIDTH)[A-Z_]*" bootable/recovery vendor/recovery 2>/dev/null | sort | uniq -c | sort -rn | head -60
+  echo; echo "# theme dir"; ls bootable/recovery/gui/theme/portrait_hdpi bootable/recovery/gui/theme/portrait_hdpi/resources 2>&1 | head -40
+  echo; echo "# portrait_hdpi/resources/vars.xml (first 60 lines)"; sed -n 1,60p bootable/recovery/gui/theme/portrait_hdpi/resources/vars.xml 2>&1
+  echo; echo "# portrait_hdpi/ui.xml (first 40 lines)"; sed -n 1,40p bootable/recovery/gui/theme/portrait_hdpi/ui.xml 2>&1
+  echo; echo "# portrait_hdpi/pages/main.xml (first 80 lines)"; sed -n 1,80p bootable/recovery/gui/theme/portrait_hdpi/pages/main.xml 2>&1
+  echo; echo "# gui <resolution>/<placement>/<keyboard> usage in theme (count + first hits)"
+  grep -rnoE "<(resolution|keyboard|mousecursor|slider|console|terminal|progressbar)[^>]*>" bootable/recovery/gui/theme/portrait_hdpi 2>/dev/null | head -30
+  echo; echo "# hardware keyboard handling (hardwarekeyboard.cpp head) and key mapping"; sed -n 1,60p bootable/recovery/gui/hardwarekeyboard.cpp 2>&1
+  echo; echo "# fonts shipped in theme (names/sizes)"; find bootable/recovery/gui/theme -iname '*.ttf' -o -iname '*.otf' | xargs -r ls -l 2>/dev/null | head -20
+} > "$OUT/landscape-research.txt" 2>&1

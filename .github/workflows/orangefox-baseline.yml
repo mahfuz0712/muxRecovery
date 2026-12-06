@@ -13,11 +13,13 @@ on:
     paths:
       - ".github/workflows/orangefox-baseline.yml"
       - "scripts/**"
+      - "tests/**"
   push:
     branches: [main]
     paths:
       - ".github/workflows/orangefox-baseline.yml"
       - "scripts/**"
+      - "tests/**"
   workflow_dispatch:
     inputs:
       stage:
@@ -63,7 +65,17 @@ env:
   CI_OUT: ${{ github.workspace }}/ci-out
 
 jobs:
+  validator-tests:
+    # Seconds-long gate: the image validator must pass its own fixtures before a 40+ minute build is started.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I -W error -m unittest discover -s tests -v
+      - run: bash -n scripts/size-report.sh && bash -n scripts/inspect-fox-tree.sh && bash -n installer/META-INF/com/google/android/update-binary
+
   baseline:
+    needs: validator-tests
     runs-on: ubuntu-22.04
     timeout-minutes: 360          # hosted-runner hard limit
     steps:
@@ -159,22 +171,42 @@ jobs:
           # Same targets the device maintainer's own OrangeFox workflow uses (BUILD_TARGET=recovery)
           mka adbd recoveryimage -j"$(nproc)" 2>&1 | tee "$CI_OUT/build.log"
 
-      - name: Locate, validate and checksum image
+      - name: Locate, checksum, size-report and validate image
         if: ${{ env.STAGE == 'build' }}
         run: |
-          set -e
           P="$FOX_DIR/out/target/product/$DEVICE"
           ls -la "$P" | tee "$CI_OUT/product-dir-listing.txt"
+          test -s "$P/recovery.img" || { echo "recovery.img missing or empty"; exit 1; }
           cp "$P"/recovery.img "$CI_OUT/recovery.img"
-          for f in "$P"/OrangeFox*.img "$P"/OrangeFox*.zip; do [ -e "$f" ] && cp "$f" "$CI_OUT/"; done || true
+          for f in "$P"/OrangeFox*.img "$P"/OrangeFox*.zip "$P"/OrangeFox*.md5; do [ -e "$f" ] && cp "$f" "$CI_OUT/"; done || true
+          cp "$P"/kernel "$CI_OUT/kernel.prebuilt.info" 2>/dev/null && { sha256sum "$P/kernel"; ls -l "$P/kernel"; xxd -l 64 "$P/kernel"; } > "$CI_OUT/kernel-file.txt" 2>&1 && rm -f "$CI_OUT/kernel.prebuilt.info" || true
           cd "$CI_OUT"
-          test -s recovery.img
-          python3 -I "$GITHUB_WORKSPACE/scripts/validate-image.py" recovery.img --out image-validation.md
+          # evidence first, so it exists even if validation fails
           sha256sum recovery.img | tee recovery.img.sha256
           for z in OrangeFox*.zip; do [ -e "$z" ] && sha256sum "$z" | tee -a recovery.img.sha256; done || true
           unzip -l OrangeFox*.zip 2>/dev/null | tee upstream-zip-listing.txt || true
-          bash "$GITHUB_WORKSPACE/scripts/size-report.sh" recovery.img "$FOX_DIR/$DEVICE_PATH/BoardConfig.mk" size-report.md || true
-          cat image-validation.md size-report.md >> "$GITHUB_STEP_SUMMARY" || true
+          xxd -l 96 recovery.img | tee recovery.img.header-hex.txt
+          UB="$FOX_DIR/system/tools/mkbootimg/unpack_bootimg.py"
+          if [ -f "$UB" ]; then python3 "$UB" --boot_img recovery.img --out unpacked > unpack_bootimg.txt 2>&1 || true; cat unpack_bootimg.txt; fi
+          UNPACK_BOOTIMG="$UB" bash "$GITHUB_WORKSPACE/scripts/size-report.sh" recovery.img "$FOX_DIR/$DEVICE_PATH/BoardConfig.mk" size-report.md || true
+          # validate last; always publish the report; fail the step if the structure check failed
+          set +e
+          python3 -I "$GITHUB_WORKSPACE/scripts/validate-image.py" recovery.img --out image-validation.md --json image-validation.json
+          rc=$?
+          set -e
+          { echo "## Image validation (structure only; bootability UNVERIFIED)"; cat image-validation.md; echo; cat size-report.md; } >> "$GITHUB_STEP_SUMMARY" || true
+          exit $rc
+
+      - name: Device-tree evidence (text config only, no binaries)
+        if: ${{ always() }}
+        run: |
+          D="$FOX_DIR/$DEVICE_PATH"; E="$CI_OUT/device-tree-evidence"; mkdir -p "$E"
+          [ -d "$D" ] || exit 0
+          git -C "$D" rev-parse HEAD > "$E/commit.txt" || true
+          for f in BoardConfig.mk AndroidProducts.mk device.mk twrp_X505X.mk twrp.dependencies vendorsetup.sh system.prop README.md Android.mk Android.bp; do cp "$D/$f" "$E/" 2>/dev/null || true; done
+          mkdir -p "$E/recovery-root"; (cd "$D/recovery/root" && find . -type f \( -name '*.rc' -o -name '*.fstab' -o -name '*.prop' -o -name '*.xml' -o -name '*.sh' -o -name '*.conf' \) -exec cp --parents {} "$E/recovery-root/" \;) 2>/dev/null || true
+          (cd "$D" && find . -path ./.git -prune -o -type f -printf '%s\t%p\n' | sort -k2) > "$E/file-listing.txt"
+          echo "device-tree evidence files:"; ls -R "$E" | head -60
 
       - name: Upload artifacts (logs, pins, evidence, image)
         if: ${{ always() }}

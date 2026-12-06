@@ -42,7 +42,7 @@ Evidence will come from the audit run's `inspect/` artifact (graphics backends i
 
 | Option | Idea | Status |
 |---|---|---|
-| A. Host graphics backend | If the synced tree contains an SDL/host `graphics_*` backend for `minuitwrp`, build the recovery GUI for the host and render theme XML directly | **UNVERIFIED** - to be answered from `inspect/input-support.txt` / tree listing after the audit run |
+| A. Host graphics backend | If the synced tree contains an SDL/host `graphics_*` backend for `minuitwrp`, build the recovery GUI for the host and render theme XML directly | **RULED OUT** - the synced tree has only overlay/drm/fbdev backends (CI run 47641014521); no host/SDL backend |
 | B. qemu-user + framebuffer shim | Run the built `recovery` aarch64 binary under `qemu-aarch64` with a fake `/dev/fb0` and capture frames | **UNVERIFIED**, needs a built baseline image; likely fragile (needs `init`, properties, input) |
 | C. qemu-system-aarch64 boot of the ramdisk | Boot the recovery ramdisk with a generic arm64 kernel + simple framebuffer | **UNVERIFIED**, high effort; the real msm8937 kernel will not boot in QEMU |
 | D. Theme-XML interpreter | Small host renderer for the theme XML subset we use | Possible, but it would be our *own* interpretation, not OrangeFox's renderer - must never be called "the real UI" |

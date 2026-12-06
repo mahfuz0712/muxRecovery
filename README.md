@@ -4,7 +4,9 @@
 
 The intended interface is a black-and-cyan MUX design with a landscape-first layout at the device's target display geometry. **Landscape operation is not yet implemented or hardware-verified.** The current device tree selects OrangeFox's existing portrait theme; a complete theme/layout and display-input audit is still required.
 
-> **Current status (2026-12-06):** OrangeFox baseline migration is merged into `main`. The CI workflow is prepared for source audit and baseline build. No MUX theme has been applied to the recovery image, and no image has been confirmed to boot on a TB-X505X.
+> **Current status (2026-12-06):** The unmodified OrangeFox baseline **compiles** in CI (recovery.img 39,417,856 bytes). Structural validation has not yet passed: the first validator assumed a gzip kernel and crashed; a signature-based validator with tests is in PR #4. No MUX theme has been applied, no image has been flashed or booted, and nothing is hardware-verified.
+
+Build success, structural validation, bootability and hardware testing are four separate levels; see [docs/02](docs/02-ORANGEFOX-AUDIT.md).
 
 ## Project rules
 
@@ -19,7 +21,7 @@ The intended interface is a black-and-cyan MUX design with a landscape-first lay
 
 ```
 .github/workflows/orangefox-baseline.yml   OrangeFox source audit/build/validation workflow
-docs/                                      source audits, safety notes, UI plan and phase tracking
+docs/                                      source, device-tree and landscape audits, safety notes, UI plan and phase tracking
 docs/archive/                              historical TWRP workflow draft (not runnable)
 preview/                                   static HTML/PNG UI mockups and generator
 assets/                                    reference artwork and MUX brand assets
@@ -35,12 +37,14 @@ The workflow is **Actions → OrangeFox baseline (unmodified) - TB-X505X**.
 
 - Pull requests targeting `main` run the source-audit stage, so workflow/script changes are inspected before merge.
 - After the PR is merged, the resulting push to `main` automatically runs the full unmodified OrangeFox baseline build.
-- The build validates `recovery.img`, calculates its SHA-256 checksum, creates a size report, and uploads the image plus logs and source pins as the `orangefox-build-X505X` Actions artifact (30-day retention).
+- Unit tests for the validator run first; the build then validates `recovery.img`, calculates its SHA-256 checksum, creates a size report, and uploads the image plus logs, checksums and device-tree evidence as the `orangefox-build-X505X` artifact (30-day retention). The artifact is uploaded even when validation fails, and the validation report is added to the run summary. Concurrent duplicate builds are cancelled.
 - To start a build manually, open **Actions → OrangeFox baseline (unmodified) - TB-X505X → Run workflow** and choose `stage=build`. Choose `stage=audit` for source inspection only.
 - Download `recovery.img`: open the successful workflow run, scroll to **Artifacts**, and download `orangefox-build-X505X`. Extract the ZIP to get `recovery.img`, `recovery.img.sha256`, validation report and build evidence.
 - Release publishing is optional and disabled by default.
 
 The workflow currently defaults to OrangeFox manifest branch `12.1` and device-tree commit `8cc1244beb42c8f678e0232e759ca1d81ca252b0`. These are build inputs, not proof of device compatibility; the Actions artifact records the actual synchronized revisions.
+
+Related docs: [device-tree audit](docs/05-DEVICE-TREE-AUDIT.md), [landscape UI proposal](docs/06-LANDSCAPE-UI-PROPOSAL.md) (proposal only, not implemented).
 
 ## UI and landscape plan
 
