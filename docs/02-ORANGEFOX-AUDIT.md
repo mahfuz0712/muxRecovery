@@ -1,6 +1,6 @@
 # 02 - OrangeFox compatibility audit
 
-**Status (2026-12-06): Phase B source audit complete; Phase C compile confirmed; Phase D structural validation FAILED on a validator bug (fixed in PR #4, not yet re-run on the real image).**
+**Status (2026-12-06): Phase B source audit complete; Phase C compile confirmed; Phase D structural validation PASSED (STRUCTURE OK, validator v2, run 47641934415). Bootability and hardware behaviour remain UNVERIFIED.**
 
 Four different claims are kept separate throughout this repo:
 
