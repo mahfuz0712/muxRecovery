@@ -15,7 +15,7 @@ Nothing below is built or hardware-tested unless stated.
 | Stage | Content | Verification |
 |---|---|---|
 | 0 | Evidence: theme dump + installer/branding dump in CI log (PR #7) | CI log |
-| 1 | **Install flow + identity**: MUX-named image and zip, MUX zip that works like the OrangeFox one (fastboot flash, then sideload), product/string rename outside the GUI, GPL/legal notices kept | CI build; zip structure checks |
+| 1 | **(in progress, PR for stage 1)** **Install flow + identity**: MUX-named image and zip, MUX zip that works like the OrangeFox one (fastboot flash, then sideload), product/string rename outside the GUI, GPL/legal notices kept | CI build; zip structure checks |
 | 2 | **Preview renderer**: small host tool that renders the *real* theme XML subset (variables, conditions, fill/image/text/button/list) to PNG so landscape pages can be checked before a build; clearly labelled as our interpretation, not OrangeFox's renderer | compared against known portrait output |
 | 3 | **Landscape theme `mux_landscape`** (copied into the tree at build time, upstream tree untouched): colours, cut-corner assets, 1280x800 layouts page by page, home dashboard, English-only soft keyboard, branding removed from the GUI | renderer + CI build + structural validator |
 | 4 | **Rotation/touch** build variables for landscape lock (TW_ROTATION 90 + touch swap/flip as in the TWRP branch), as a separate, explicitly approved change | HARDWARE-ONLY |
@@ -36,3 +36,7 @@ Stage order may change: 1 can ship early since it needs no layout work.
 
 1. Should the MUX zip also carry Magisk/AromaFM like the OrangeFox one, or only the recovery image plus installer logic?
 2. Final product string: "MUX Recovery" with "XMR Electronics Edition" under it, as in the previews?
+
+## Status log
+
+- 2026-12-06: stage 0 merged (PR #7). Stage 1 started: `scripts/make-mux-zip.sh` + CI step build `MUX-Recovery-X505X-<date>-<sha>.zip` and `.img` from the unmodified image. The image itself is still the unmodified OrangeFox baseline; the GUI is still OrangeFox's.

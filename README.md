@@ -40,6 +40,7 @@ The workflow is **Actions → OrangeFox baseline (unmodified) - TB-X505X**.
 - Unit tests for the validator run first; the build then validates `recovery.img`, calculates its SHA-256 checksum, creates a size report, and uploads the image plus logs, checksums and device-tree evidence as the `orangefox-build-X505X` artifact (30-day retention). The artifact is uploaded even when validation fails, and the validation report is added to the run summary. Concurrent duplicate builds are cancelled.
 - To start a build manually, open **Actions → OrangeFox baseline (unmodified) - TB-X505X → Run workflow** and choose `stage=build`. Choose `stage=audit` for source inspection only.
 - Download `recovery.img`: open the successful workflow run, scroll to **Artifacts**, and download `orangefox-build-X505X`. Extract the ZIP to get `recovery.img`, `recovery.img.sha256`, validation report and build evidence.
+- - The build also produces `MUX-Recovery-X505X-<date>-<sha>.img` and a matching `.zip` (OrangeFox-style flow: flash the image with fastboot, then `adb sideload` the zip). See [docs/03](docs/03-INSTALL-AND-MISC.md). Neither has been tested on a device.
 - Release publishing is optional and disabled by default.
 
 The workflow currently defaults to OrangeFox manifest branch `12.1` and device-tree commit `8cc1244beb42c8f678e0232e759ca1d81ca252b0`. These are build inputs, not proof of device compatibility; the Actions artifact records the actual synchronized revisions.
