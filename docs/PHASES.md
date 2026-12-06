@@ -7,7 +7,7 @@
 |---|---|---|
 | A | Repository audit | done (docs/01, docs/02) |
 | B | OrangeFox compatibility audit | **in progress** - main-branch CI source audit running; review its artifact before closing (docs/02) |
-| C | Baseline OrangeFox build | **not yet confirmed** - previous attempt failed; run full build after source audit review |
+| C | Baseline OrangeFox build | **not yet confirmed** - this PR configures a full build automatically after merge to `main`; image must be produced by Actions |
 | D | Baseline validation | **pending** successful C build and image validation |
 | E | MUX customization | **blocked** until C/D done and UI previews approved |
 | F | Final validation | after E |
