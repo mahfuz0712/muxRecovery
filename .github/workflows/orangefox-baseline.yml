@@ -42,8 +42,8 @@ permissions:
   contents: write   # only used when publish_release is true
 
 env:
-  # push-triggered runs have no inputs -> safe defaults (audit only, pinned commit)
-  STAGE: ${{ inputs.stage || 'audit' }}
+  # push-triggered runs have no inputs -> defaults (full unmodified baseline build, pinned device-tree commit)
+  STAGE: ${{ inputs.stage || 'build' }}
   MANIFEST_BRANCH: ${{ inputs.manifest_branch || '12.1' }}
   DT_REPO: ${{ inputs.device_tree_repo || 'https://github.com/TheGamerKing561/recovery_device_lenovo_X505X-12.1-new' }}
   DT_REF: ${{ inputs.device_tree_ref || '8cc1244beb42c8f678e0232e759ca1d81ca252b0' }}
@@ -125,11 +125,17 @@ jobs:
           cd "$FOX_DIR"
           (repo manifest -r -o "$OUT_DIR/pinned-manifest.xml" || true)
           bash "$GITHUB_WORKSPACE/scripts/inspect-fox-tree.sh" "$FOX_DIR" "$OUT_DIR/inspect" "$DEVICE_PATH"
+          # The Actions artifact is not always retrievable by tooling, so print the evidence into the job log too.
+          for f in "$OUT_DIR"/inspect/*.txt; do echo "::group::$(basename "$f")"; cat "$f"; echo "::endgroup::"; done
+          echo "::group::pinned-manifest (key projects)"
+          grep -E 'path="(build/make|build/soong|system/core|system/update_engine|external/zstd|vendor/twrp|device/qcom/[a-z-]+|bootable/[a-z_]+|prebuilts/clang/host/linux-x86|prebuilts/build-tools)"' "$OUT_DIR/pinned-manifest.xml" || true
+          echo "::endgroup::"
+          echo "::group::graphics backends and gui sources"; ls bootable/recovery/minuitwrp 2>&1 | head -60; ls bootable/recovery/gui 2>&1 | head -80; echo "::endgroup::"
           { echo "## Inspection (stage=$STAGE)"; echo '```'; cat "$OUT_DIR/inspect/commits.txt"; echo '```';
             echo '```'; cat "$OUT_DIR/inspect/tree-size.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build baseline recovery (unmodified)
-        if: ${{ (inputs.stage || 'audit') == 'build' }}
+        if: ${{ (inputs.stage || 'build') == 'build' }}
         run: |
           set -o pipefail
           cd "$FOX_DIR"
@@ -141,7 +147,7 @@ jobs:
           mka adbd recoveryimage -j"$(nproc)" 2>&1 | tee "$OUT_DIR/build.log"
 
       - name: Locate, validate and checksum image
-        if: ${{ (inputs.stage || 'audit') == 'build' }}
+        if: ${{ (inputs.stage || 'build') == 'build' }}
         run: |
           set -e
           P="$FOX_DIR/out/target/product/$DEVICE"
@@ -161,13 +167,13 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: orangefox-${{ inputs.stage || 'audit' }}-X505X
+          name: orangefox-${{ inputs.stage || 'build' }}-X505X
           path: ${{ env.OUT_DIR }}
           if-no-files-found: warn
           retention-days: 30
 
       - name: Publish pre-release (only if enabled and build succeeded)
-        if: ${{ (inputs.stage || 'audit') == 'build' && inputs.publish_release }}
+        if: ${{ (inputs.stage || 'build') == 'build' && inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: baseline-orangefox-${{ github.run_number }}
