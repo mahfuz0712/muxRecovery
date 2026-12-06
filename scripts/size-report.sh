@@ -22,31 +22,27 @@ bytes=$(stat -c%s "$IMG")
 mib=$(awk -v b="$bytes" 'BEGIN{printf "%.2f", b/1048576}')
 mb=$(awk -v b="$bytes" 'BEGIN{printf "%.2f", b/1000000}')
 
-# Print "<kB>\t<path-prefix>" (uncompressed) for a newc-cpio ramdisk (gzip/xz/lz4/plain), grouped to depth N.
-# Pure python3 (no cpio binary needed).
+# Print "<kB>\t<path-prefix>" (uncompressed) for a ramdisk, grouped to depth N.
+# Uses the signature-based helpers of validate-image.py (never assumes a compression format).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ramdisk_breakdown() {
-  python3 -I - "$1" "${2:-3}" <<'PY'
-import sys, gzip, lzma, subprocess, collections
-path, depth = sys.argv[1], int(sys.argv[2])
+  python3 -I - "$1" "${2:-3}" "$SCRIPT_DIR/validate-image.py" <<'PY'
+import sys, collections, importlib.util
+path, depth, vpath = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+spec = importlib.util.spec_from_file_location("v", vpath); v = importlib.util.module_from_spec(spec); spec.loader.exec_module(v)
 raw = open(path, 'rb').read()
-if raw[:2] == b'\x1f\x8b':            data = gzip.decompress(raw)
-elif raw[:6] == b'\xfd7zXZ\x00':      data = lzma.decompress(raw)
-elif raw[:4] == b'\x04\x22\x4d\x18':
-    data = subprocess.run(['lz4', '-dc', path], capture_output=True, check=True).stdout
-else:                                  data = raw
-sizes, off = collections.Counter(), 0
-while off + 110 <= len(data) and data[off:off+6] == b'070701':
-    f = [int(data[off+6+8*i:off+14+8*i], 16) for i in range(13)]
-    mode, fsize, nsize = f[1], f[6], f[11]
-    name = data[off+110:off+110+nsize-1].decode(errors='replace')
-    off = (off + 110 + nsize + 3) & ~3
-    if name == 'TRAILER!!!': break
+kind = v.sniff(raw)
+data = raw if kind == 'cpio-newc' else v.decompress(raw, kind)[0]
+if data is None:
+    print(f"0\t(ramdisk format {kind} could not be unpacked here)"); sys.exit(0)
+ents, err = v.cpio_list(data)
+sizes = collections.Counter()
+for name, fsize, mode in ents:
+    if name == 'TRAILER!!!': continue
     if (mode & 0o170000) == 0o100000:
-        parts = name.strip('./').split('/')
-        sizes['/'.join(parts[:depth])] += fsize
-    off = (off + fsize + 3) & ~3
-for k, v in sizes.most_common(15):
-    print(f"{v//1024}\t{k}")
+        sizes['/'.join(name.strip('./').split('/')[:depth])] += fsize
+for k, val in sizes.most_common(15):
+    print(f"{val//1024}\t{k}")
 PY
 }
 
@@ -59,7 +55,7 @@ if [ -n "${UNPACK_BOOTIMG:-}" ] && [ -f "${UNPACK_BOOTIMG}" ]; then
     [ -f "$w/kernel" ]  && kernel_bytes=$(stat -c%s "$w/kernel")
     if [ -f "$w/ramdisk" ]; then
       ramdisk_bytes=$(stat -c%s "$w/ramdisk")
-      compression="$(file -b "$w/ramdisk")"
+      compression="$(python3 -I -c "import sys,importlib.util as u;sp=u.spec_from_file_location('v',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);print(m.sniff(open(sys.argv[2],'rb').read(64)))" "$SCRIPT_DIR/validate-image.py" "$w/ramdisk") (by signature)"
       breakdown="$(ramdisk_breakdown "$w/ramdisk" 3 || true)"
     fi
   fi
