@@ -1,19 +1,19 @@
 name: OrangeFox baseline (unmodified) - TB-X505X
 
-# Phase B/C/D workflow. Builds UNMODIFIED OrangeFox (branch fox_12.1 via the official sync script)
-# with the TheGamerKing561 TB-X505X device tree. No MUX branding or patches are applied here.
-# Nothing is flashed. A green run proves "the source compiles and yields a well-formed image",
-# NOT that the image boots on a TB-X505X.
+# Main-branch OrangeFox baseline workflow for Lenovo TB-X505X.
+# Builds unmodified OrangeFox first; MUX theme work is a separate, later phase.
+# Nothing is flashed. A successful build is not proof of bootability or hardware compatibility.
 #
-# stage = audit : sync + inspect only (cheap, ~30-60 min). Produces commit pins and GUI/rotation/input evidence.
-# stage = build : audit + full build + validation + checksum + size report + artifacts.
+# stage = audit : sync + inspect source; records commit pins and GUI/rotation/input evidence.
+# stage = build : audit + full build + image validation + checksum + size report + artifacts.
 
 on:
-  # TEMPORARY: lets the first runs start from the Phase-2 branch before the workflow exists on `main`
-  # (GitHub only allows manual dispatch of workflows present on the default branch). Remove after merge.
   push:
-    branches: [phase-2-orangefox-baseline]
-    paths: [".github/workflows/orangefox-baseline.yml", "scripts/**"]
+    branches: [main]
+    paths:
+      - ".github/workflows/orangefox-baseline.yml"
+      - "scripts/**"
+      - "docs/**"
   workflow_dispatch:
     inputs:
       stage:
@@ -42,8 +42,8 @@ permissions:
   contents: write   # only used when publish_release is true
 
 env:
-  # push-triggered runs have no inputs -> defaults (full unmodified baseline build, pinned device-tree commit)
-  STAGE: ${{ inputs.stage || 'build' }}
+  # Pushes run the lighter audit by default; full builds are started manually.
+  STAGE: ${{ inputs.stage || (github.event_name == 'push' && 'audit') || 'build' }}
   MANIFEST_BRANCH: ${{ inputs.manifest_branch || '12.1' }}
   DT_REPO: ${{ inputs.device_tree_repo || 'https://github.com/TheGamerKing561/recovery_device_lenovo_X505X-12.1-new' }}
   DT_REF: ${{ inputs.device_tree_ref || '8cc1244beb42c8f678e0232e759ca1d81ca252b0' }}
@@ -135,7 +135,7 @@ jobs:
             echo '```'; cat "$CI_OUT/inspect/tree-size.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build baseline recovery (unmodified)
-        if: ${{ (inputs.stage || 'build') == 'build' }}
+        if: ${{ env.STAGE == 'build' }}
         run: |
           set -o pipefail
           cd "$FOX_DIR"
@@ -171,13 +171,13 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: orangefox-${{ inputs.stage || 'build' }}-X505X
+          name: orangefox-${{ env.STAGE }}-X505X
           path: ${{ env.CI_OUT }}
           if-no-files-found: warn
           retention-days: 30
 
       - name: Publish pre-release (only if enabled and build succeeded)
-        if: ${{ (inputs.stage || 'build') == 'build' && inputs.publish_release }}
+        if: ${{ env.STAGE == 'build' && inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: baseline-orangefox-${{ github.run_number }}
