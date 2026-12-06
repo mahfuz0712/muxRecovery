@@ -1,15 +1,14 @@
 # Phase plan
 
-> **Updated 2026-12-06:** the base is OrangeFox (owner-confirmed). The lettering below (A-F) is the owner's mandatory order;
-> the older 5-phase list further down is kept for its detail and maps onto it: Phase 1 = A, Phase 2 = B-D, Phase 3-4 = E, Phase 5 = F.
-> Phase E (MUX customization) does **not** start until (1) the baseline build succeeds and validates, and (2) the owner has approved the per-screen previews in `docs/04-UI-PREVIEW.md`.
+> **Updated 2026-12-06:** OrangeFox is the confirmed base. `main` is the sole active development branch; `phase-2-orangefox-baseline` is retained only as historical provenance. The older 5-phase list maps onto A-F: Phase 1 = A, Phase 2 = B-D, Phase 3-4 = E, Phase 5 = F.
+> Phase E (MUX customization) does **not** start until (1) the unmodified baseline build succeeds and validates, and (2) the owner approves the per-screen previews in `docs/04-UI-PREVIEW.md`.
 
 | Phase | Name | State |
 |---|---|---|
 | A | Repository audit | done (docs/01, docs/02) |
-| B | OrangeFox compatibility audit | in progress - see docs/02 for what is verified |
-| C | Baseline OrangeFox build | see docs/02 (only marked done if the Actions run actually passed) |
-| D | Baseline validation | after C |
+| B | OrangeFox compatibility audit | **in progress** - main-branch CI source audit running; review its artifact before closing (docs/02) |
+| C | Baseline OrangeFox build | **not yet confirmed** - previous attempt failed; run full build after source audit review |
+| D | Baseline validation | **pending** successful C build and image validation |
 | E | MUX customization | **blocked** until C/D done and UI previews approved |
 | F | Final validation | after E |
 
