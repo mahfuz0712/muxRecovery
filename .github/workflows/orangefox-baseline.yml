@@ -13,7 +13,6 @@ on:
     paths:
       - ".github/workflows/orangefox-baseline.yml"
       - "scripts/**"
-      - "docs/**"
   workflow_dispatch:
     inputs:
       stage:
@@ -37,6 +36,10 @@ on:
         description: "Publish a GitHub pre-release after a successful validated build (off by default)"
         type: boolean
         default: false
+
+concurrency:
+  group: orangefox-baseline-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write   # only used when publish_release is true
