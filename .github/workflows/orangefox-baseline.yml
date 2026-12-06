@@ -8,6 +8,11 @@ name: OrangeFox baseline (unmodified) - TB-X505X
 # stage = build : audit + full build + image validation + checksum + size report + artifacts.
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/orangefox-baseline.yml"
+      - "scripts/**"
   push:
     branches: [main]
     paths:
@@ -45,8 +50,9 @@ permissions:
   contents: write   # only used when publish_release is true
 
 env:
-  # Pushes run the lighter audit by default; full builds are started manually.
-  STAGE: ${{ inputs.stage || (github.event_name == 'push' && 'audit') || 'build' }}
+  # PRs audit source; pushes to main build the baseline and publish recovery.img as an Actions artifact.
+  # Manual dispatch can still select audit or build explicitly.
+  STAGE: ${{ inputs.stage || (github.event_name == 'pull_request' && 'audit') || 'build' }}
   MANIFEST_BRANCH: ${{ inputs.manifest_branch || '12.1' }}
   DT_REPO: ${{ inputs.device_tree_repo || 'https://github.com/TheGamerKing561/recovery_device_lenovo_X505X-12.1-new' }}
   DT_REF: ${{ inputs.device_tree_ref || '8cc1244beb42c8f678e0232e759ca1d81ca252b0' }}

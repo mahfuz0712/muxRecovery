@@ -38,8 +38,9 @@ The active workflow is `.github/workflows/orangefox-baseline.yml`.
 - Device-tree repository and full commit SHA are explicit workflow inputs.
 - Device-tree dependencies are read from `twrp.dependencies`; already populated directories from the OrangeFox sync are retained instead of being overwritten.
 - The workflow records the sync-script revision, environment-script revision, device-tree revision, and a pinned repo manifest in its CI output.
-- `stage=audit` synchronizes and inspects source only.
-- `stage=build` builds the unmodified baseline, validates the image, records SHA-256 and size, and uploads evidence.
+- Pull requests targeting `main` run `stage=audit` and synchronize/inspect source only.
+- A push to `main` after merge defaults to `stage=build`: it builds the unmodified baseline, validates the image, records SHA-256 and size, and uploads `recovery.img` plus evidence as the `orangefox-build-X505X` artifact.
+- Manual workflow dispatch can explicitly choose either `audit` or `build`.
 - CI never flashes a device. A successful build is not proof of bootability.
 
 The OrangeFox sync script and environment scripts are currently cloned from their upstream default branches; their actual revisions are recorded per run. A future reproducibility improvement is to pin those script revisions as explicit workflow inputs after the first successful audit identifies the intended revisions.
