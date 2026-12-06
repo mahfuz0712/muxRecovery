@@ -104,7 +104,7 @@ jobs:
           git -C "$DEVICE_PATH" checkout "$DT_REF"
           cat "$DEVICE_PATH/twrp.dependencies" | tee "$CI_OUT/device-tree-dependencies.json"
           # Dependencies come from twrp.dependencies. Do NOT blindly clone: the first failed run died because
-          # device/qcom/common already existed after sync (docs/02 section 2). Only fetch what is absent.
+          # device/qcom/common already existed after sync (docs/01 section 3 and docs/02 section 4). Only fetch what is absent.
           python3 - <<'PY'
           import json, os, subprocess
           deps = json.load(open(os.environ["FOX_DIR"] + "/" + os.environ["DEVICE_PATH"] + "/twrp.dependencies"))
