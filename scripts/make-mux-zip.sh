@@ -8,6 +8,7 @@
 #     partition, disables stock-recovery overwrite scripts, installs the extras);
 #   * replaces recovery.img with the image given on the command line;
 #   * rewrites USER-VISIBLE messages (ui_print / abort lines) from "OrangeFox" to "MUX Recovery";
+#   * removes the bundled Magisk / uninstall.zip / AromaFM extras (owner decision);
 #   * keeps OrangeFox attribution (GPL-3.0-or-later notice + "Based on OrangeFox");
 #   * drops the old signature files and re-signs when a signer is supplied.
 # It never touches property names, paths, or any non-message code, and it FAILS if the diff of the
@@ -35,6 +36,14 @@ cp "$UB" "$W/update-binary.orig"
 
 # 1. image
 cp -f "$IMG" "$W/x/recovery.img"
+
+# 1b. owner decision (2026-12-06): MUX does not bundle Magisk, its uninstaller or AromaFM.
+#     Users download Magisk themselves and sideload it with MUX. The upstream installer only
+#     deletes Fox/FoxFiles on the SD card and copies whatever is in sdcard/, so removing the
+#     files needs no installer change.
+removed="$(cd "$W/x" && find sdcard/Fox/FoxFiles -type f 2>/dev/null | sort | tr '\n' ' ')"
+rm -rf "$W/x/sdcard/Fox/FoxFiles"
+mkdir -p "$W/x/sdcard/Fox/FoxFiles"
 
 # 2. installer messages
 python3 -I - "$UB" <<'PY'
@@ -90,6 +99,7 @@ in_sha=$(unzip -p "$OUT" recovery.img | sha256sum | cut -d' ' -f1)
   echo "| recovery.img inside | sha256 \`$in_sha\` (equals the validated image) |"
   echo "| Signed | $signed |"
   echo "| Source zip | \`$(basename "$OFZIP")\` (upstream installer + extras) |"
+  echo "| Extras removed from zip | ${removed:-none found} |"
   echo "| Installer lines changed | $(grep -c '^>' "$W/installer.diff") (messages only; checked) |"
   echo
   echo "**UNVERIFIED on hardware.** Installer logic is upstream's; the flash flow has not been run on a TB-X505X."
