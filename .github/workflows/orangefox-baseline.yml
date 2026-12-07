@@ -199,15 +199,23 @@ jobs:
 
       - name: Package MUX Recovery zip (upstream installer logic, rebranded messages)
         if: ${{ env.STAGE == 'build' }}
+        env:
+          # MUX release label. "12.0_1" is the OrangeFox release series MUX is based on; see docs/08-VERSIONING.md.
+          MUX_VERSION: "12.0_1"
         run: |
           cd "$CI_OUT"
           OFZ="$(ls OrangeFox*.zip | head -1)"
-          NAME="MUX-Recovery-X505X-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          NAME="MUX-Recovery-${MUX_VERSION}-X505X"
           cp recovery.img "$NAME.img"
           bash "$GITHUB_WORKSPACE/scripts/make-mux-zip.sh" "$OFZ" recovery.img "$NAME.zip" mux-zip-report.md "$FOX_DIR/vendor/recovery/signature/sign_zip.sh"
-          sha256sum "$NAME.img" "$NAME.zip" | tee -a recovery.img.sha256
           sed -n '1,40p' mux-zip-report.md
           { echo; sed -n '1,14p' mux-zip-report.md; } >> "$GITHUB_STEP_SUMMARY"
+          # The download must contain MUX files only: drop the upstream-named image/zip/md5 and the
+          # duplicate raw recovery.img (identical to $NAME.img; hash recorded in the report and logs).
+          mv recovery.img.sha256 build-checksums.txt
+          rm -f OrangeFox*.img OrangeFox*.zip OrangeFox*.md5 recovery.img
+          sha256sum "$NAME.img" "$NAME.zip" | tee SHA256SUMS.txt
+          ls -l "$CI_OUT" | sed -n '1,40p'
 
       - name: Device-tree evidence (text config only, no binaries)
         if: ${{ always() }}
@@ -224,7 +232,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: orangefox-${{ env.STAGE }}-X505X
+          name: mux-recovery-${{ env.STAGE }}-X505X
           path: ${{ env.CI_OUT }}
           if-no-files-found: warn
           retention-days: 30
@@ -233,8 +241,8 @@ jobs:
         if: ${{ env.STAGE == 'build' && inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: baseline-orangefox-${{ github.run_number }}
-          name: Unmodified OrangeFox baseline ${{ github.run_number }} (NOT tested on a device)
+          tag_name: mux-build-${{ github.run_number }}
+          name: MUX Recovery build ${{ github.run_number }} (NOT tested on a device)
           prerelease: true
           body_path: ${{ env.CI_OUT }}/image-validation.md
           files: |
