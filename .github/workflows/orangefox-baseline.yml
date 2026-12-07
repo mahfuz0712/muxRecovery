@@ -206,7 +206,8 @@ jobs:
           cp recovery.img "$NAME.img"
           bash "$GITHUB_WORKSPACE/scripts/make-mux-zip.sh" "$OFZ" recovery.img "$NAME.zip" mux-zip-report.md "$FOX_DIR/vendor/recovery/signature/sign_zip.sh"
           sha256sum "$NAME.img" "$NAME.zip" | tee -a recovery.img.sha256
-          { echo; cat mux-zip-report.md | sed -n '1,14p'; } >> "$GITHUB_STEP_SUMMARY"
+          sed -n '1,40p' mux-zip-report.md
+          { echo; sed -n '1,14p' mux-zip-report.md; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Device-tree evidence (text config only, no binaries)
         if: ${{ always() }}
