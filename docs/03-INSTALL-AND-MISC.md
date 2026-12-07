@@ -41,7 +41,7 @@ So: recovery image only is sufficient for the first install; a MUX-specific inst
 
 ### MUX zip built by CI (`scripts/make-mux-zip.sh`) - the OrangeFox-style flow requested by the owner
 
-Owner's intended flow, same as OrangeFox: **(1)** `fastboot flash recovery <image>`, **(2)** boot into the recovery, **(3)** `adb sideload MUX-Recovery-X505X-<date>-<sha>.zip` to finish the install.
+Owner's intended flow, same as OrangeFox: **(1)** `fastboot flash recovery <image>`, **(2)** boot into the recovery, **(3)** `adb sideload MUX-Recovery-12.0_1-X505X.zip` to finish the install.
 
 What the upstream installer does (VERIFIED from its source, printed by CI run 47671077380): checks the device codename, checks the zip's image fits the recovery partition, flashes `recovery.img` to the recovery partition (`flash_image`, else `dd`), renames the stock `install-recovery.sh` / `recovery-from-boot.p` style files so Android cannot overwrite the recovery on boot, resets old settings, and copies the extras to the internal SD (`Fox/`, including Magisk, uninstall.zip and AromaFM). A/B and vendor_boot branches exist in the script but are not used by this non-A/B device.
 

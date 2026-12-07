@@ -93,3 +93,14 @@ T=bootable/recovery/gui/theme
   echo; echo "# user-visible OrangeFox/Fox/TWRP strings in gui and strings resources (counts per file)"
   grep -rciE "orangefox|orange fox|twrp|teamwin" bootable/recovery/gui/theme/portrait_hdpi bootable/recovery/gui/theme/common 2>/dev/null | grep -v ':0$' | sort -t: -k2 -nr | head -40
 } > "$OUT/installer-evidence.txt" 2>&1
+
+# ---- how the OrangeFox version/label ("R12.0", "Unofficial", "_1") is derived, and release-window history ----
+{ echo "# FOX_VERSION / FOX_BUILD_TYPE / FOX_VARIANT definitions in vendor/recovery"
+  grep -rnE "FOX_VERSION|FOX_BUILD_TYPE|FOX_VARIANT|FOX_BASE_VERSION|Unofficial" vendor/recovery --include=*.sh --include=*.mk --include=*.bp --include=*.go --include=*.txt 2>/dev/null | cut -c1-200 | head -80
+  for r in bootable/recovery vendor/recovery; do
+    echo; echo "# $r: shallow? $(git -C "$r" rev-parse --is-shallow-repository 2>&1)   HEAD: $(git -C "$r" log -1 --format='%h %ad %s' --date=short 2>&1)"
+    echo "## tags (last 15, by date)"; git -C "$r" tag --sort=-creatordate 2>&1 | head -15
+    echo "## commits 2026-10-25..2026-11-15 (owner quoted official R12.0_1 release on 2026-11-07)"
+    git -C "$r" log --since=2026-10-25 --until=2026-11-15 --format='%h %ad %s' --date=short 2>&1 | head -40
+  done
+} > "$OUT/version-evidence.txt" 2>&1
