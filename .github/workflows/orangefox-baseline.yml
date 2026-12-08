@@ -1,7 +1,7 @@
-name: OrangeFox baseline (unmodified) - TB-X505X
+name: MUX Recovery build - TB-X505X
 
-# Main-branch OrangeFox baseline workflow for Lenovo TB-X505X.
-# Builds unmodified OrangeFox first; MUX theme work is a separate, later phase.
+# MUX Recovery build workflow for Lenovo TB-X505X (custom recovery based on TWRP and OrangeFox).
+# Currently builds the upstream engine unchanged and packages it as MUX; the MUX theme is a later stage.
 # Nothing is flashed. A successful build is not proof of bootability or hardware compatibility.
 #
 # stage = audit : sync + inspect source; records commit pins and GUI/rotation/input evidence.
@@ -23,12 +23,12 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "audit = sync+inspect only; build = full baseline build"
+        description: "audit = sync+inspect only; build = full MUX Recovery build"
         type: choice
         options: [audit, build]
         default: audit
       manifest_branch:
-        description: "OrangeFox manifest branch (official sync script --branch)"
+        description: "Upstream manifest branch (sync script --branch)"
         required: true
         default: "12.1"
       device_tree_repo:
@@ -45,7 +45,7 @@ on:
         default: false
 
 concurrency:
-  group: orangefox-baseline-${{ github.ref }}
+  group: mux-recovery-build-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -60,7 +60,7 @@ env:
   DT_REF: ${{ inputs.device_tree_ref || '8cc1244beb42c8f678e0232e759ca1d81ca252b0' }}
   DEVICE: X505X
   DEVICE_PATH: device/lenovo/X505X
-  LUNCH: twrp_X505X-eng        # internal product prefix; the maintainer's own OrangeFox builds use this (see docs/02)
+  LUNCH: twrp_X505X-eng        # internal product prefix; the maintainer's own OrangeFox builds use this (see docs/02-BASELINE-AUDIT.md)
   FOX_DIR: ${{ github.workspace }}/../fox
   CI_OUT: ${{ github.workspace }}/ci-out
 
@@ -75,6 +75,7 @@ jobs:
       - run: bash -n scripts/size-report.sh && bash -n scripts/inspect-fox-tree.sh && bash -n scripts/make-mux-zip.sh && bash -n installer/META-INF/com/google/android/update-binary
 
   baseline:
+    name: MUX Recovery build
     needs: validator-tests
     runs-on: ubuntu-22.04
     timeout-minutes: 360          # hosted-runner hard limit
@@ -97,7 +98,7 @@ jobs:
           sudo fallocate -l 16G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile || true
           { echo "## Runner after cleanup"; df -h /; free -h; } | tee "$CI_OUT/runner-after.txt"
 
-      - name: Build environment (official OrangeFox script)
+      - name: Build environment (upstream build-environment script)
         run: |
           sudo apt-get update && sudo apt-get install -y aria2 git python3 curl
           git clone https://gitlab.com/OrangeFox/misc/scripts.git "$HOME/fox-scripts"
@@ -107,7 +108,7 @@ jobs:
           git config --global user.email "mux-ci@users.noreply.github.com"
           git config --global color.ui false
 
-      - name: Sync official OrangeFox source (gitlab.com/OrangeFox/sync)
+      - name: Sync upstream recovery source
         run: |
           set -o pipefail
           git clone https://gitlab.com/OrangeFox/sync.git -b master "$HOME/fox-sync"
@@ -155,7 +156,7 @@ jobs:
           { echo "## Inspection (stage=$STAGE)"; echo '```'; cat "$CI_OUT/inspect/commits.txt"; echo '```';
             echo '```'; cat "$CI_OUT/inspect/tree-size.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Build baseline recovery (unmodified)
+      - name: Build recovery image
         if: ${{ env.STAGE == 'build' }}
         run: |
           set -o pipefail
