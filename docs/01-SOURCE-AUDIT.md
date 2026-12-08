@@ -3,7 +3,7 @@
 > **SUPERSEDED IN PART (2026-12-06).** This Phase-1 audit recommended TWRP as the base (section 2 recommendation and
 > section 11). The owner has **confirmed the final decision: MUX Recovery is OrangeFox-based**, never TWRP-based. Those two
 > passages are kept for the record only. Everything else here (device-tree facts, kernel config, storage, USB/HID audit,
-> size facts) remains valid input. See `docs/02-ORANGEFOX-AUDIT.md` for the current architecture and `docs/03-INSTALL-AND-MISC.md`.
+> size facts) remains valid input. See `docs/02-BASELINE-AUDIT.md` for the current architecture and `docs/03-INSTALL-AND-MISC.md`.
 > Also corrected since: the "TWRP vs OrangeFox" device tree is the same tree for both; `TW_ROTATION` landscape applies to the
 > non-OrangeFox branch of `BoardConfig.mk` only (section 2 is accurate on that point and is the main OrangeFox risk).
 

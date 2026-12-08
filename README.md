@@ -1,12 +1,12 @@
 # MUX Recovery — XMR Electronics
 
-**MUX Recovery is a planned MUX-branded OrangeFox Recovery build for the Lenovo Tab M10 HD (TB-X505X).** It uses the upstream OrangeFox recovery engine; this repository is not a new recovery engine.
+**MUX Recovery is a custom recovery for Android, based on TWRP and OrangeFox, for the Lenovo Tab M10 HD (TB-X505X).** It is a personal project by XMR Electronics and is not for sale. It builds on the TWRP and OrangeFox recovery code; it is not a new recovery engine.
 
 The intended interface is a black-and-cyan MUX design with a landscape-first layout at the device's target display geometry. **Landscape operation is not yet implemented or hardware-verified.** The current device tree selects OrangeFox's existing portrait theme; a complete theme/layout and display-input audit is still required.
 
 > **Current status (2026-12-06):** The unmodified OrangeFox baseline **compiles** in CI (recovery.img 39,417,856 bytes). Structural validation **passes** (`STRUCTURE OK`, run 47641934415) after the first validator was fixed. No MUX theme has been applied, no image has been flashed or booted, and nothing is hardware-verified.
 
-Build success, structural validation, bootability and hardware testing are four separate levels; see [docs/02](docs/02-ORANGEFOX-AUDIT.md).
+Build success, structural validation, bootability and hardware testing are four separate levels; see [docs/02](docs/02-BASELINE-AUDIT.md).
 
 ## Project rules
 
@@ -20,7 +20,7 @@ Build success, structural validation, bootability and hardware testing are four 
 ## Repository layout
 
 ```
-.github/workflows/orangefox-baseline.yml   OrangeFox source audit/build/validation workflow
+.github/workflows/orangefox-baseline.yml   MUX Recovery build workflow (source audit, build, validation, packaging)
 docs/                                      source, device-tree and landscape audits, safety notes, UI plan and phase tracking
 docs/archive/                              historical TWRP workflow draft (not runnable)
 preview/                                   static HTML/PNG UI mockups and generator
@@ -33,12 +33,12 @@ NOTICE.md                                  upstream attribution and outstanding 
 
 ## Build workflow
 
-The workflow is **Actions → OrangeFox baseline (unmodified) - TB-X505X**.
+The workflow is **Actions → MUX Recovery build - TB-X505X**.
 
 - Pull requests targeting `main` run the source-audit stage, so workflow/script changes are inspected before merge.
-- After the PR is merged, the resulting push to `main` automatically runs the full unmodified OrangeFox baseline build.
+- After the PR is merged, the resulting push to `main` automatically runs the full MUX Recovery build.
 - Unit tests for the validator run first; the build then validates `recovery.img`, calculates its SHA-256 checksum, creates a size report, and uploads the image plus logs, checksums and device-tree evidence as the `mux-recovery-build-X505X` artifact (30-day retention). The artifact is uploaded even when validation fails, and the validation report is added to the run summary. Concurrent duplicate builds are cancelled.
-- To start a build manually, open **Actions → OrangeFox baseline (unmodified) - TB-X505X → Run workflow** and choose `stage=build`. Choose `stage=audit` for source inspection only.
+- To start a build manually, open **Actions → MUX Recovery build - TB-X505X → Run workflow** and choose `stage=build`. Choose `stage=audit` for source inspection only.
 - Download: open the successful workflow run, scroll to **Artifacts**, and download `mux-recovery-build-X505X`. Extract it to get `MUX-Recovery-12.0_1-X505X.zip` (flashable installer containing `recovery.img`), `MUX-Recovery-12.0_1-X505X.img`, `SHA256SUMS.txt`, the size/validation reports and evidence logs. No OrangeFox-named files are included. Naming: [docs/08](docs/08-VERSIONING.md).
 - Flow (OrangeFox-style): flash the `.img` with fastboot, then `adb sideload` the `.zip`. See [docs/03](docs/03-INSTALL-AND-MISC.md). Neither has been run on a device.
 - Release publishing is optional and disabled by default.
@@ -49,7 +49,7 @@ Related docs: [device-tree audit](docs/05-DEVICE-TREE-AUDIT.md), [landscape UI p
 
 ## UI and landscape plan
 
-1. Complete a successful, reproducible unmodified OrangeFox baseline build.
+1. Complete a successful, reproducible MUX Recovery build.
 2. Inspect the synchronized OrangeFox GUI/theme implementation and determine which layout resources can support landscape without changing recovery logic.
 3. Build and review the MUX theme in static previews, then apply only supported theme/layout assets.
 4. If landscape requires device display rotation or touch-coordinate configuration beyond theme resources, document the exact change and get approval before modifying it.
