@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<recovery>
+	<variables>
+		<variable name="background" value="#000000"/>
+		<variable name="mux_cyan" value="#00D9F5"/>
+		<variable name="mux_fg" value="#E8FBFF"/>
+		<variable name="mux_dim" value="#8FB4BC"/>
+		<!-- Dashboard values with no engine source yet. "NA" renders as "Not Available".
+		     A read-only provider (/proc, /sys) may set these later; nothing here is invented. -->
+		<variable name="mux_cpu_pct" value="NA"/>
+		<variable name="mux_ram_pct" value="NA"/>
+		<variable name="mux_sd_state" value="NA"/>
+		<variable name="mux_batt_health" value="NA"/>
+	</variables>
+</recovery>

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<recovery>
+	<resources>
+		<font name="f16" filename="Jura-Medium.ttf" size="16"/>
+		<font name="f20" filename="Jura-Medium.ttf" size="20"/>
+		<font name="f26" filename="Jura-Medium.ttf" size="26"/>
+		<font name="f34" filename="Jura-Medium.ttf" size="36"/>
+		<font name="f46" filename="Jura-Medium.ttf" size="46"/>
+		<image name="frame" filename="frame_1280x800"/>
+		<image name="card_a" filename="card_404x132"/>
+		<image name="card_b" filename="card_404x112"/>
+		<image name="history" filename="history_1240x170"/>
+		<image name="btn" filename="btn_404x62"/>
+		<image name="btn_hl" filename="btn_404x62_hl"/>
+		<image name="bar_e" filename="bar_empty_388x14"/>
+		<image name="bar_f" filename="bar_full_388x14"/>
+		<image name="mark" filename="mark_slashes"/>
+	</resources>
+</recovery>

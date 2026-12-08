@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- MUX home dashboard (1280x800). Values without an engine source read "Not Available". -->
+<recovery>
+	<pages>
+		<page name="mux_home">
+			<background color="%background%"/>
+			<image><image resource="frame"/><placement x="0" y="0"/></image>
+			<text style="t_title"><placement x="40" y="18"/><text>MUX RECOVERY</text></text>
+			<text style="t_sub"><placement x="42" y="76"/><text>XMR ELECTRONICS EDITION</text></text>
+			<text style="t_label"><placement x="1180" y="26" placement="1"/><text>%tw_time%</text></text>
+			<text style="t_label"><placement x="1256" y="26" placement="1"/><text>%tw_battery%%</text></text>
+			<image><image resource="card_a"/><placement x="20" y="118"/></image>
+			<text style="t_label"><placement x="44" y="132"/><text>CPU Usage</text></text>
+			<text style="t_big"><condition var1="mux_cpu_pct" op="!=" var2="NA"/><placement x="44" y="160"/><text>%mux_cpu_pct%%</text></text>
+			<text style="t_na"><condition var1="mux_cpu_pct" op="=" var2="NA"/><placement x="44" y="164"/><text>Not Available</text></text>
+			<progressbar><condition var1="mux_cpu_pct" op="!=" var2="NA"/><placement x="28" y="218"/><resource empty="bar_e" full="bar_f"/><data name="mux_cpu_pct"/></progressbar>
+			<image><image resource="card_a"/><placement x="438" y="118"/></image>
+			<text style="t_label"><placement x="462" y="132"/><text>RAM Usage</text></text>
+			<text style="t_big"><condition var1="mux_ram_pct" op="!=" var2="NA"/><placement x="462" y="160"/><text>%mux_ram_pct%%</text></text>
+			<text style="t_na"><condition var1="mux_ram_pct" op="=" var2="NA"/><placement x="462" y="164"/><text>Not Available</text></text>
+			<progressbar><condition var1="mux_ram_pct" op="!=" var2="NA"/><placement x="446" y="218"/><resource empty="bar_e" full="bar_f"/><data name="mux_ram_pct"/></progressbar>
+			<image><image resource="card_a"/><placement x="856" y="118"/></image>
+			<text style="t_label"><placement x="880" y="132"/><text>Storage</text></text>
+			<text style="t_big"><placement x="880" y="160"/><text>%tw_storage_free_size% MB</text></text>
+			<text style="t_sub"><placement x="880" y="208"/><text>free on %tw_storage_display_name%</text></text>
+			<image><image resource="card_b"/><placement x="20" y="264"/></image>
+			<text style="t_label"><placement x="44" y="278"/><text>SD Card</text></text>
+			<text style="t_btn"><condition var1="mux_sd_state" op="!=" var2="NA"/><placement x="44" y="306"/><text>%mux_sd_state%</text></text>
+			<text style="t_na"><condition var1="mux_sd_state" op="=" var2="NA"/><placement x="44" y="306"/><text>Not Available</text></text>
+			<image><image resource="card_b"/><placement x="438" y="264"/></image>
+			<text style="t_label"><placement x="462" y="278"/><text>Battery Health</text></text>
+			<text style="t_btn"><condition var1="mux_batt_health" op="!=" var2="NA"/><placement x="462" y="306"/><text>%mux_batt_health%</text></text>
+			<text style="t_na"><condition var1="mux_batt_health" op="=" var2="NA"/><placement x="462" y="306"/><text>Not Available</text></text>
+			<image><image resource="card_b"/><placement x="856" y="264"/></image>
+			<text style="t_label"><placement x="880" y="278"/><text>Battery</text></text>
+			<text style="t_big"><placement x="880" y="306"/><text>%tw_battery%%</text></text>
+			<image><image resource="history"/><placement x="20" y="390"/></image>
+			<text style="t_label"><placement x="40" y="404"/><text>BATTERY USAGE HISTORY</text></text>
+			<text style="t_na"><placement x="640" y="470" placement="5"/><text>Not Available</text></text>
+			<text style="t_sub"><placement x="640" y="500" placement="5"/><text>no history source in the recovery yet</text></text>
+			<button><image resource="btn" highlightresource="btn_hl"/><placement x="20" y="575"/><font resource="f26" color="#00D9F5"/><text>Install</text><action function="page">install</action></button>
+			<button><image resource="btn" highlightresource="btn_hl"/><placement x="438" y="575"/><font resource="f26" color="#00D9F5"/><text>Backup</text><action function="page">backup</action></button>
+			<button><image resource="btn" highlightresource="btn_hl"/><placement x="856" y="575"/><font resource="f26" color="#00D9F5"/><text>Wipe</text><action function="page">wipe</action></button>
+			<button><image resource="btn" highlightresource="btn_hl"/><placement x="20" y="647"/><font resource="f26" color="#00D9F5"/><text>Mount</text><action function="page">mount</action></button>
+			<button><image resource="btn" highlightresource="btn_hl"/><placement x="438" y="647"/><font resource="f26" color="#00D9F5"/><text>Files</text><action function="page">filemanagerlist</action></button>
+			<button><image resource="btn" highlightresource="btn_hl"/><placement x="856" y="647"/><font resource="f26" color="#00D9F5"/><text>Settings</text><action function="page">settings</action></button>
+			<image><image resource="mark"/><placement x="26" y="752"/></image>
+			<text style="t_foot"><placement x="86" y="752"/><text>XMR ELECTRONICS</text></text>
+			<text style="t_foot"><placement x="1196" y="752" placement="1"/><text>MUX DARK</text></text>
+			<image><image resource="mark"/><placement x="1202" y="752"/></image>
+		</page>
+	</pages>
+</recovery>

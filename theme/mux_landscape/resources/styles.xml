@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<recovery>
+	<styles>
+		<style name="t_title"><font resource="f46" color="#00D9F5"/></style>
+		<style name="t_sub"><font resource="f16" color="#8FB4BC"/></style>
+		<style name="t_label"><font resource="f20" color="#E8FBFF"/></style>
+		<style name="t_big"><font resource="f34" color="#E8FBFF"/></style>
+		<style name="t_na"><font resource="f26" color="#8FB4BC"/></style>
+		<style name="t_btn"><font resource="f26" color="#00D9F5"/></style>
+		<style name="t_foot"><font resource="f16" color="#00D9F5"/></style>
+	</styles>
+</recovery>
