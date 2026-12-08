@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- MUX Recovery landscape theme (work in progress, NOT wired into the build).
+     Based on the TWRP/OrangeFox theme format. 1280x800 landscape, black + cyan. -->
+<recovery>
+	<details>
+		<resolution width="1280" height="800"/>
+		<author>XMR Electronics</author>
+		<title>MUX Landscape</title>
+		<description>MUX Recovery landscape theme</description>
+		<preview>preview.png</preview>
+	</details>
+	<include>
+		<xmlfile name="resources/vars.xml"/>
+		<xmlfile name="resources/images.xml"/>
+		<xmlfile name="resources/styles.xml"/>
+		<xmlfile name="pages/mux_home.xml"/>
+	</include>
+</recovery>

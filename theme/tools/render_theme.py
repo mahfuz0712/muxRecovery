@@ -158,7 +158,7 @@ def anchor(x, y, w, h, pl):
 
 
 def draw_text(img, th, over, text, style, x, y, pl, box=None):
-    st = th.styles.get(style)
+    st = th.styles.get(style) if isinstance(style, str) or style is None else style
     fnt_el = st.find("font") if st is not None else None
     fname = fnt_el.get("resource") if fnt_el is not None else None
     color = th.color(fnt_el.get("color"), over) if fnt_el is not None and fnt_el.get("color") else (255, 255, 255, 255)
@@ -203,7 +203,8 @@ def render_objects(img, th, el, over, depth=0):
             ImageDraw.Draw(ov).rectangle([x, y, x + (w or 0) - 1, y + (h or 0) - 1], fill=th.color(ch.get("color"), over))
             img.alpha_composite(ov)
         elif tag == "image":
-            src = th.image(ch.get("resource", ""))
+            inner = ch.find("image")  # real themes nest <image><image resource=.../></image>
+            src = th.image((inner if inner is not None else ch).get("resource", ""))
             if src is not None:
                 x, y, w, h, pl = place(ch, th, over, src.width, src.height)
                 x, y = anchor(x, y, src.width, src.height, pl)
@@ -215,9 +216,12 @@ def render_objects(img, th, el, over, depth=0):
         elif tag == "button":
             sty = th.styles.get(ch.get("style"))
             imgres = sty.find("image") if sty is not None else None
+            if imgres is None:
+                imgres = ch.find("image")  # image given inline on the button
             src = th.image(imgres.get("resource", "")) if imgres is not None else None
             fill = sty.find("fill") if sty is not None else None
             x, y, w, h, pl = place(ch, th, over, src.width if src else 0, src.height if src else 0)
+            w, h = w or (src.width if src else 0), h or (src.height if src else 0)
             x, y = anchor(x, y, w, h, pl)
             if fill is not None and fill.get("color"):
                 ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -227,7 +231,8 @@ def render_objects(img, th, el, over, depth=0):
                 img.alpha_composite(src, (int(x), int(y)))
             t = ch.find("text")
             if t is not None and t.text:
-                draw_text(img, th, over, t.text, ch.get("style"), x, y, 0, box=(x, y, w, h))
+                inline = ch if (ch.get("style") is None and ch.find("font") is not None) else None
+                draw_text(img, th, over, t.text, inline if inline is not None else ch.get("style"), x, y, 0, box=(x, y, w, h))
         elif tag in OUTLINE_TAGS:
             x, y, w, h, pl = place(ch, th, over, 0, 0)
             x, y = anchor(x, y, w, h, pl)
