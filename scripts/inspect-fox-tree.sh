@@ -104,3 +104,12 @@ T=bootable/recovery/gui/theme
     git -C "$r" log --since=2026-10-25 --until=2026-11-15 --format='%h %ad %s' --date=short 2>&1 | head -40
   done
 } > "$OUT/version-evidence.txt" 2>&1
+
+# ---- engine-provided theme variables and theme-loading rules (stage 3: reflow needs these facts) ----
+{ echo "# where the engine sets screen_original_h / status_h / center_y / status_info_y / cutout (gui C++)"
+  grep -rnE "screen_original_h|\"status_h\"|status_h|center_y|status_info_y|cutout|screen_h|SCREEN_H|\"screen_w\"|navbar_h" bootable/recovery/gui bootable/recovery/data.cpp bootable/recovery/twrp.cpp --include=*.cpp --include=*.hpp --include=*.h --include=*.go 2>/dev/null | cut -c1-220 | head -120
+  echo; echo "# <xml name=... default=...> include handling (OrangeFox extension) and sed-based theme switching"
+  grep -rnE "\"default\"|first_attribute\(\"default\"\)|fox_theme_path|fox_navbar_path|SCREEN_H" bootable/recovery/gui bootable/recovery/data.cpp --include=*.cpp 2>/dev/null | cut -c1-220 | head -60
+  echo; echo "# how the gui theme is copied/selected at build (sed on #SCREEN_H# etc.)"
+  grep -rnE "SCREEN_H|sed -i|navbar\.xml|themes/sed" vendor/recovery/*.sh vendor/recovery/*.mk bootable/recovery/gui/*.go bootable/recovery/gui/Android.* 2>/dev/null | cut -c1-220 | head -60
+} > "$OUT/engine-theme-vars.txt" 2>&1

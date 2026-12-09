@@ -21,3 +21,7 @@ Findings from the TWRP source that matter for MUX:
 - `preview/mux_home.render.png`: output of our renderer with sample variable values. Our interpretation, not the device GUI.
 - Not done yet: the other pages (install, backup, wipe, mount, files, settings, advanced, dialogs, keyboard, navbar), routing the existing start page to `mux_home`, and removing the Magisk-module and AromaFM pages. Until every page exists the theme must not be selected by the build, because the engine expects all of the upstream page names.
 - Finding: in the upstream theme the `main` page is only a router (first-start, password, ADB/MTP actions) that ends by opening the file manager through `navbar`. MUX must keep that logic and change only its final destination to `mux_home`.
+
+### Reflow pipeline (stage 3b)
+
+The remaining pages are produced by reflowing the upstream theme rather than rewriting it: see `docs/09-THEME-REFLOW.md`. Tools: `scripts/gen-mux-vars.py`, `scripts/assemble-mux-theme.py`, `theme/mux_landscape/overlay/`. First-pass only; not wired into the build.
