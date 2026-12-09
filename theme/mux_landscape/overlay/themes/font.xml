@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<recovery>
+	<resources>
+		<font name="status" filename="Jura-Medium.ttf" size="18"/>
+		<font name="bigfont" filename="Jura-Medium.ttf" size="22"/>
+		<font name="body1" filename="Jura-Medium.ttf" size="19"/>
+		<font name="body2" filename="Jura-Medium.ttf" size="19"/>
+		<font name="subhead" filename="Jura-Medium.ttf" size="23"/>
+		<font name="title" filename="Jura-Medium.ttf" size="27"/>
+		<font name="mainbutton" filename="Jura-Medium.ttf" size="29"/>
+		<font name="button" filename="Jura-Medium.ttf" size="18"/>
+		<font name="menu" filename="Jura-Medium.ttf" size="20"/>
+		<font name="input_fail" filename="Jura-Medium.ttf" size="14"/>
+		<font name="splash" filename="Jura-Medium.ttf" size="21"/>
+
+		<font name="font_l" filename="Jura-Medium.ttf" size="23"/>
+		<font name="font_m" filename="Jura-Medium.ttf" size="19"/>
+		<font name="font_s" filename="Jura-Medium.ttf" size="16"/>
+		<font name="font_b" filename="Jura-Medium.ttf" size="90"/>
+
+		<font name="keylabel" filename="Jura-Medium.ttf" size="29"/>
+		<font name="keylabel-bold" filename="Jura-Medium.ttf" size="21"/>
+		<font name="keylabel-num" filename="Jura-Medium.ttf" size="32"/>
+		<font name="keylabel-small" filename="Jura-Medium.ttf" size="21"/>
+		<font name="keylabel-longpress" filename="Jura-Medium.ttf" size="14"/>
+		
+		<font name="Secondary" filename="Jura-Medium.ttf" size="19"/>
+		<font name="Secondary-navbar" filename="Jura-Medium.ttf" size="16"/>
+		<font name="Secondary-title" filename="Jura-Medium.ttf" size="26"/>
+		<font name="caption" filename="Jura-Medium.ttf" size="16"/>
+		
+		<font name="clock" filename="Jura-Medium.ttf" size="94"/>
+		<font name="info" filename="Jura-Medium.ttf" size="22"/>
+	</resources>
+	
+	<variables>
+		<variable name="theme_font" value="InterDisplay"/>
+		<variable name="theme_sec_font" value="InterDisplay"/>
+		<variable name="theme_font_size" value="n"/>
+		<variable name="theme_font_weight" value="2"/>
+	</variables>
+</recovery>

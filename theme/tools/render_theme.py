@@ -48,15 +48,26 @@ class Theme:
         if not path:
             print(f"warning: include not found: {name}", file=sys.stderr)
             return
-        root = ET.parse(path).getroot()
+        try:
+            root = ET.fromstring(re.sub(r'(\s)(\d\w*)=', r'\1n\2=', open(path, encoding="utf-8", errors="replace").read()))
+        except ET.ParseError as e:  # the engine's parser is more tolerant than strict XML
+            print(f"warning: skipped {name}: {e}", file=sys.stderr)
+            return
         if top:
             res = root.find("./details/resolution")
             if res is not None:
                 self.size = (int(res.get("width")), int(res.get("height")))
-        for inc in root.iter("xmlfile"):
-            self._load_file(inc.get("name"))
+        for inc in root.iter():
+            if inc.tag == "xmlfile":
+                self._load_file(inc.get("name"))
+            elif inc.tag == "xml":  # OrangeFox-style include: name (may be a %var% path) with a default
+                target = inc.get("name") or ""
+                if not target.startswith("/twres/"):
+                    target = inc.get("default") or ""
+                if target.startswith("/twres/"):
+                    self._load_file(target[len("/twres/"):])
         for v in root.iterfind(".//variables/variable"):
-            self.vars[v.get("name")] = v.get("value", "")
+            self.vars[v.get("name")] = self._eval_var(v.get("value", ""))
         for f in root.iterfind(".//resources/font"):
             self.fonts[f.get("name")] = (f.get("filename"), int(f.get("size", "20")))
         for i in root.iterfind(".//resources/image"):
@@ -71,6 +82,18 @@ class Theme:
         if bg is not None and bg.get("color"):
             self.background = bg.get("color")
 
+    def _eval_var(self, val):
+        """Engine rule (pages.cpp LoadVariables): substitute, then one binary a+b or a-b."""
+        val = re.sub(r"%([A-Za-z0-9_]+)%", lambda m: str(self.vars.get(m.group(1), m.group(0))), val)
+        for op in ("+", "-"):
+            if op in val[1:] and "%" not in val and not val.startswith("#"):
+                a, b = val.split(op, 1) if op == "+" else (val[: val.rindex(op)], val[val.rindex(op) + 1:])
+                try:
+                    return str(int(a) + int(b) if op == "+" else int(a) - int(b))
+                except ValueError:
+                    return val
+        return val
+
     # --- value helpers
     def sub(self, s, over):
         if s is None:
@@ -80,7 +103,8 @@ class Theme:
             if n == s:
                 break
             s = n
-        return re.sub(r"\{@[^=}]+=([^}]*)\}", r"\1", s)
+        s = re.sub(r"\{@[^=}]+=([^}]*)\}", r"\1", s)
+        return re.sub(r"\{@([^=}]+)\}", r"\1", s)  # untranslated key: show the key
 
     def num(self, s, over, default=None):
         s = self.sub(s, over)

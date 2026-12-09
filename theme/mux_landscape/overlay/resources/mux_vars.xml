@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<!-- MUX landscape layout variables (1280x800). Loaded right after upstream resources/vars.xml,
+     so these values overwrite the portrait ones. Engine arithmetic is single "a+b" / "a-b" only. -->
+<recovery>
+	<variables>
+		<!-- Screen. Upstream gets screen_original_h / status_h / center_y / status_info_y from the engine
+		     (not defined in the theme files); MUX defines them so nothing depends on them. UNVERIFIED:
+		     whether the engine overwrites these after the theme loads (see docs/09). -->
+		<variable name="status_h" value="0"/>
+		<variable name="center_y" value="400"/>
+		<variable name="status_info_y" value="24"/>
+		<variable name="screen_w" value="1280"/>
+		<variable name="screen_h" value="800"/>
+		<variable name="screen_original_h" value="800"/>
+		<variable name="center_x" value="640"/>
+		<variable name="cutout_w" value="0"/>
+		<variable name="screen_min_cut" value="800"/>
+		<variable name="screen_plus_cut" value="800"/>
+
+		<!-- Bottom navigation strip (back / home / console): 56 px high -->
+		<variable name="nav_h" value="56"/>
+		<variable name="row_navbtn_y" value="772"/>
+		<variable name="row_navbtn_w" value="320"/>
+		<variable name="back_button_x" value="240"/>
+		<variable name="slideout_button_x" value="1040"/>
+
+		<!-- Header band: 84 px, back button on the left, extra buttons on the right -->
+		<variable name="ab_h" value="84"/>
+		<variable name="ab0_y" value="42"/>
+		<variable name="ab_y" value="42"/>
+		<variable name="ab_back_x" value="48"/>
+		<variable name="ab_btn1_x" value="1232"/>
+		<variable name="ab_btn2_x" value="1160"/>
+		<variable name="ab_btn3_x" value="1088"/>
+		<variable name="ab_bc_y" value="26"/>
+		<variable name="col1_x" value="104"/>
+		<variable name="col1_x_caption" value="104"/>
+		<variable name="content_w" value="1072"/>
+		<variable name="console_width" value="1072"/>
+
+		<!-- Base screen values must be literal (derived values are computed once, in file order) -->
+		<variable name="cutout_w" value="0"/>
+
+		<!-- MUX palette: pure black + cyan #00D9F5 (replaces themes/style.xml and accent.xml values) -->
+		<variable name="primary_50" value="#E6FCFF"/>
+		<variable name="primary_100" value="#B3F4FC"/>
+		<variable name="primary_200" value="#80ECFA"/>
+		<variable name="primary_300" value="#4DE4F8"/>
+		<variable name="primary_400" value="#1ADDF6"/>
+		<variable name="primary_500" value="#00D9F5"/>
+		<variable name="primary_600" value="#00B8D0"/>
+		<variable name="primary_700" value="#0096AA"/>
+		<variable name="primary_800" value="#007484"/>
+		<variable name="primary_900" value="#00525E"/>
+		<variable name="neutral_100" value="#E8FBFF"/>
+		<variable name="neutral_200" value="#BFE8EF"/>
+		<variable name="neutral_300" value="#8FB4BC"/>
+		<variable name="neutral_400" value="#8FB4BC"/>
+		<variable name="neutral_500" value="#5F858D"/>
+		<variable name="neutral_600" value="#2F5760"/>
+		<variable name="neutral_700" value="#0F3A44"/>
+		<variable name="neutral_800" value="#021A20"/>
+		<variable name="neutral_900" value="#000000"/>
+		<variable name="background" value="#000000"/>
+		<variable name="power_bg" value="#000000"/>
+		<variable name="power_hl" value="#00D9F544"/>
+		<variable name="highlight_color" value="#00D9F533"/>
+		<variable name="highlight_color_full" value="#00D9F566"/>
+		<variable name="text" value="#E8FBFF"/>
+		<variable name="text_secondary" value="#8FB4BC"/>
+		<variable name="text_action" value="#E8FBFF"/>
+		<variable name="text_status" value="#E8FBFF"/>
+		<variable name="text_menu" value="#E8FBFF"/>
+		<variable name="text_light" value="#E8FBFF"/>
+		<variable name="text_hl_btn" value="#000000"/>
+		<variable name="linecolor" value="#00D9F566"/>
+		<variable name="darktransparent" value="#000000CC"/>
+		<variable name="theme_style" value="MUX"/>
+		<variable name="groupitems_clr" value="#021A20"/>
+		<variable name="cards_bg" value="#021A20"/>
+		<variable name="keyboard_bg" value="#000000"/>
+		<variable name="keyboard_hl" value="#00D9F544"/>
+		<variable name="accent" value="#00D9F5"/>
+		<variable name="theme_accent_light" value="#00D9F5"/>
+		<variable name="theme_accent_dark" value="#00B8D0"/>
+		<variable name="theme_accent" value="MUX"/>
+	</variables>
+</recovery>
